@@ -189,6 +189,13 @@ class TestServerVaClientWebSocket(unittest.TestCase):
         a.gui({"loai": "binh_luan", "phong": self.PHONG, "binh_luan": _bl()})
         self.assertIsNone(self._lay(qb, "binh_luan", giay=0.7))
 
+    def _so_dong_log(self):
+        try:
+            with open(self.log, encoding="utf-8") as f:
+                return len(f.read().splitlines())
+        except OSError:
+            return 0
+
     def test_vao_sau_nhan_lich_su_va_log_chi_noi_them(self):
         a = self._client()
         qa = a.vao_phong(self.PHONG, "khoa")
@@ -196,6 +203,8 @@ class TestServerVaClientWebSocket(unittest.TestCase):
         a.gui({"loai": "binh_luan", "phong": self.PHONG, "binh_luan": _bl("BL-000001")})
         a.gui({"loai": "binh_luan", "phong": self.PHONG, "binh_luan": _bl("BL-000002")})
         self.assertTrue(self._cho(lambda: len(self.may_chu.lich_su[self.PHONG]) == 2))
+        # Server cập nhật lich_su trong bộ nhớ rồi mới ghi log (ở luồng server), nên phải chờ log riêng
+        self.assertTrue(self._cho(lambda: self._so_dong_log() == 2))
 
         b = self._client()
         qb = b.vao_phong(self.PHONG, "huy")
@@ -206,6 +215,7 @@ class TestServerVaClientWebSocket(unittest.TestCase):
             truoc = f.read()
         a.gui({"loai": "xoa_binh_luan", "phong": self.PHONG, "ma_binh_luan": "BL-000001"})
         self.assertTrue(self._cho(lambda: len(self.may_chu.lich_su[self.PHONG]) == 1))
+        self.assertTrue(self._cho(lambda: self._so_dong_log() == 3))
         with open(self.log, encoding="utf-8") as f:
             sau = f.read()
         self.assertTrue(sau.startswith(truoc), "Nhật ký chat phải chỉ nối thêm")
