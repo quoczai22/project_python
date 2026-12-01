@@ -293,10 +293,19 @@ class DuAn:
             nhom=data.get("Nhom", {}),
             thanh_vien_da_roi=data.get("ThanhVienDaRoi", []),
         )
-        duAn.da_luu_tru = bool(data.get("DaLuuTru", False))
+        duAn.da_luu_tru = cls._DocGiaTriDungSai(data.get("DaLuuTru", False))
         duAn.nguoi_luu_tru = str(data.get("NguoiLuuTru", "") or "")
         duAn.thoi_gian_luu_tru = str(data.get("ThoiGianLuuTru", "") or "")
         return duAn
+
+    @staticmethod
+    def _DocGiaTriDungSai(giaTri):
+        """Đọc cờ đúng/sai từ JSON: chấp nhận bool, 0/1 và chuỗi 'true'/'false'; giá trị lạ coi là False."""
+        if isinstance(giaTri, bool):
+            return giaTri
+        if isinstance(giaTri, (int, float)):
+            return giaTri == 1
+        return str(giaTri or "").strip().lower() in ("true", "1", "yes")
 
     def __str__(self):
         return (f"DuAn(MaDuAn={self.ma_du_an}, TenDuAn='{self.ten_du_an}', "

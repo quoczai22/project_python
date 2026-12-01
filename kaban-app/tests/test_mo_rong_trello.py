@@ -86,7 +86,36 @@ class TestMoRongTrello(unittest.TestCase):
         self.assertEqual(CongViec.from_dict(duLieu).checklist, [])
         duLieu["Checklist"] = [{"MaMuc": "CL-1", "NoiDung": "Hợp lệ"}, {"NoiDung": "Thiếu mã"}, "rác"]
         self.assertEqual(CongViec.from_dict(duLieu).checklist,
-                         [{"MaMuc": "CL-1", "NoiDung": "Hợp lệ", "DaXong": False}])
+                         [{"MaMuc": "CL-1", "NoiDung": "Hợp lệ", "DaXong": False},
+                          {"MaMuc": "CL-2", "NoiDung": "Thiếu mã", "DaXong": False}])
+
+    def test_checklist_chuan_hoa_khi_nap_file_sua_tay(self):
+        duLieu = self.cv.to_dict()
+        duLieu["Checklist"] = [
+            {"MaMuc": "CL-1", "NoiDung": "a", "DaXong": "true"},
+            {"MaMuc": "CL-1", "NoiDung": "b", "DaXong": "false"},
+            {"MaMuc": "abc", "NoiDung": "x" * 300, "DaXong": 1},
+            {"MaMuc": "CL-5", "NoiDung": "   "},
+        ] + [{"MaMuc": f"CL-{i}", "NoiDung": f"m{i}"} for i in range(10, 70)]
+        checklist = CongViec.from_dict(duLieu).checklist
+        self.assertEqual(len(checklist), 50)
+        self.assertEqual(len({m["MaMuc"] for m in checklist}), 50, "Mã mục không được trùng")
+        self.assertEqual([m["DaXong"] for m in checklist[:3]], [True, False, True])
+        self.assertEqual(len(checklist[2]["NoiDung"]), 200)
+
+    def test_danh_dau_checklist_chi_nhan_bool(self):
+        self.ql.ThemMucChecklist(self.da, "CV-001", "Mục")
+        for giaTriSai in ("false", "true", 0, None):
+            with self.assertRaises(DuLieuKhongHopLeError):
+                self.ql.DanhDauMucChecklist(self.da, "CV-001", "CL-1", giaTriSai)
+        self.assertFalse(self.cv.checklist[0]["DaXong"])
+
+    def test_doc_co_luu_tru_tu_json(self):
+        from models.DuAn import DuAn
+        for giaTri, mongDoi in ((True, True), ("true", True), ("True", True), (1, True),
+                                (False, False), ("false", False), ("False", False), (0, False), (None, False)):
+            duAn = DuAn.from_dict({"MaDuAn": "DA-777", "TenDuAn": "x", "DaLuuTru": giaTri})
+            self.assertIs(duAn.da_luu_tru, mongDoi, giaTri)
 
     # ==================== SAO CHÉP ====================
     def test_sao_chep_cung_du_an_va_sang_du_an_khac(self):
@@ -201,6 +230,24 @@ class TestMoRongTrello(unittest.TestCase):
                 thaoTac()
         # Vẫn sao chép được TỪ dự án lưu trữ sang dự án đang hoạt động.
         self.assertIsNotNone(self.ql.SaoChepCongViec(self.da, "CV-001", self.daDich))
+
+    def test_du_an_luu_tru_khong_doi_duoc_nhom_va_leader(self):
+        self.ql.dang_ky("moi1", "123456", "Mới", "moi1@test.vn")
+        self.ql.them_thanh_vien_du_an(self.da, "moi1")
+        self.ql.LuuTruDuAn("DA-901")
+        nhomCu = {k: list(v) for k, v in self.da.nhom.items()}
+        thaoTacBiChan = [
+            lambda: self.ql.cap_quyen_truong_nhom(self.da, "moi1"),
+            lambda: self.ql.gan_thanh_vien_nhom(self.da, "lead", "moi1"),
+            lambda: self.ql.chuyen_thanh_vien_nhom(self.da, "worker", ""),
+            lambda: self.ql.tao_tai_khoan_truong_nhom(self.da, "leadmoi", "123456", "Leader mới", "lm@test.vn"),
+        ]
+        for thaoTac in thaoTacBiChan:
+            with self.assertRaises(KhongCoQuyenError):
+                thaoTac()
+        self.assertEqual(self.da.nhom, nhomCu)
+        self.assertFalse(any(nd.ten_dang_nhap == "leadmoi" for nd in self.ql.lay_danh_sach_nguoi_dung()),
+                         "Không được tạo dở tài khoản Leader khi dự án đang lưu trữ")
 
     def test_chi_admin_luu_tru_va_rollback(self):
         self.ql.dang_nhap("lead", "123456")
