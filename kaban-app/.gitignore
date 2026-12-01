@@ -73,3 +73,6 @@ data/thong_bao.json
 
 # Log files
 *.log
+
+# Dữ liệu mẫu tạm do CI tạo khi build exe
+build_data/
