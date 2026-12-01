@@ -26,6 +26,9 @@ from ui.dialogs.quy_trinh_dialog import (
     QuyTrinhDialog, yeu_cau_mo_lai_popup, yeu_cau_gia_han_popup,
     danh_dau_chua_hoan_thanh_popup, nhap_tu_api_popup, xuat_bao_cao_popup
 )
+from ui.dialogs.mo_rong_dialog import (
+    SaoChepThePopup, ChuyenTheSangDuAnPopup, LuuTruDuAnPopup, DuAnLuuTruDialog
+)
 
 class MainWindow(tk.Toplevel):
     """
@@ -80,6 +83,12 @@ class MainWindow(tk.Toplevel):
     def yeu_cau_gia_han_dang_chon(self):
         yeu_cau_gia_han_popup(self, self.ql, self.du_an, self.cv_dang_chon)
 
+    def SaoChepTheDangChon(self):
+        SaoChepThePopup(self, self.ql, self.du_an, self.cv_dang_chon, self.ve_lai)
+
+    def ChuyenTheDangChon(self):
+        ChuyenTheSangDuAnPopup(self, self.ql, self.du_an, self.cv_dang_chon, self.ve_lai)
+
     def _dung_thanh_menu(self):
         """Tạo menu bar chuẩn phía trên cửa sổ thông qua AppMenuBar component."""
         self.menubar = AppMenuBar(self, {
@@ -90,7 +99,10 @@ class MainWindow(tk.Toplevel):
             "xuat_bao_cao": self.xuat_bao_cao, "xoa_du_an": self.xoa_du_an_hien_tai,
             "them_cong_viec": self.them_cong_viec, "tim_toan_bo": self.mo_tim_kiem_toan_bo,
             "nhap_tu_api": self.nhap_tu_api, "mo_thong_ke": self.mo_thong_ke,
-            "quy_trinh": self.mo_quy_trinh
+            "quy_trinh": self.mo_quy_trinh,
+            "sao_chep_the": self.SaoChepTheDangChon, "chuyen_the_du_an": self.ChuyenTheDangChon,
+            "luu_tru_du_an": lambda: LuuTruDuAnPopup(self, self.ql, self.du_an, self._nap_du_an),
+            "du_an_luu_tru": lambda: DuAnLuuTruDialog(self, self.ql, khiKhoiPhuc=lambda ma: self._nap_du_an(chon_ma=ma))
         })
         self.configure(menu=self.menubar)
 
@@ -199,6 +211,9 @@ class MainWindow(tk.Toplevel):
         self.menu_phai.add_command(label="Đánh dấu chưa hoàn thành", command=lambda: danh_dau_chua_hoan_thanh_popup(self, self.ql, self.du_an, self.cv_dang_chon, self.ve_lai))
         self.menu_phai.add_command(label="Yêu cầu mở lại", command=self.yeu_cau_mo_lai_dang_chon)
         self.menu_phai.add_command(label="Yêu cầu gia hạn", command=self.yeu_cau_gia_han_dang_chon)
+        self.menu_phai.add_separator()
+        self.menu_phai.add_command(label="Sao chép thẻ...", command=self.SaoChepTheDangChon)
+        self.menu_phai.add_command(label="Chuyển sang dự án khác...", command=self.ChuyenTheDangChon)
 
     def _dang_ky_phim_tat(self):
         for phím, fn in [
@@ -212,7 +227,7 @@ class MainWindow(tk.Toplevel):
 
     def _nap_du_an(self, chon_ma=None):
         """Tải danh sách dự án và vẽ lại giao diện."""
-        self.ds_du_an = [d for d in self.ql.lay_danh_sach_du_an() if self.ql.kiem_tra_quyen_du_an(d)]
+        self.ds_du_an = [d for d in self.ql.LayDanhSachDuAnDangHoatDong() if self.ql.kiem_tra_quyen_du_an(d)]
         if not self.ds_du_an:
             self.du_an = None
             self.var_du_an.set("(Chưa có dự án)")

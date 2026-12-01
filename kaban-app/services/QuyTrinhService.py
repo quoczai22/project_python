@@ -17,6 +17,7 @@ class QuyTrinhService:
         return nd
 
     def _viec(self, du_an, ma_cong_viec):
+        du_an.KiemTraChoPhepSua()
         cv = du_an.tim_cong_viec_theo_ma(ma_cong_viec)
         if cv is None:
             raise KhongTimThayError(f"Không tìm thấy công việc {ma_cong_viec}")

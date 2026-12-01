@@ -4,6 +4,8 @@ import re
 from config import NHAN_HOP_LE, MUC_UU_TIEN_HOP_LE, TRANG_THAI_HOP_LE
 from exceptions import DuLieuKhongHopLeError, KhongTimThayError
 TRANG_THAI_DANG_XU_LY = ("Đang làm", "Kiểm tra")
+SO_MUC_CHECKLIST_TOI_DA = 50
+SO_KY_TU_MUC_CHECKLIST_TOI_DA = 200
 
 class CongViec(ABC):
     """
@@ -46,6 +48,7 @@ class CongViec(ABC):
         self.nguoi_danh_dau = ""
         self.thoi_gian_danh_dau = ""
         self.trang_thai_truoc = ""
+        self.checklist = []
 
     # ==================== ĐÓNG GÓI & VALIDATION (PROPERTIES) ====================
     @property
@@ -204,6 +207,71 @@ class CongViec(ABC):
             raise DuLieuKhongHopLeError("Danh sách bình luận phải là list", truong_loi="danh_sach_binh_luan")
         self._danh_sach_binh_luan = value
 
+    # ==================== CHECKLIST (DANH SÁCH VIỆC CON) ====================
+    @property
+    def checklist(self):
+        return getattr(self, "_checklist", [])
+
+    @checklist.setter
+    def checklist(self, value):
+        """Mỗi mục: {"MaMuc": "CL-1", "NoiDung": str, "DaXong": bool}. Dữ liệu sai bị loại bỏ khi nạp."""
+        if not isinstance(value, list):
+            raise DuLieuKhongHopLeError("Checklist phải là list", truong_loi="checklist")
+        danhSachHopLe = []
+        for muc in value:
+            if (isinstance(muc, dict) and str(muc.get("MaMuc", "")).strip()
+                    and str(muc.get("NoiDung", "")).strip()):
+                danhSachHopLe.append({"MaMuc": str(muc["MaMuc"]).strip(),
+                                      "NoiDung": str(muc["NoiDung"]).strip(),
+                                      "DaXong": bool(muc.get("DaXong", False))})
+        self._checklist = danhSachHopLe
+
+    @staticmethod
+    def _KiemTraNoiDungMuc(noiDung):
+        noiDungSach = str(noiDung or "").strip()
+        if not noiDungSach:
+            raise DuLieuKhongHopLeError("Nội dung mục checklist không được để trống", truong_loi="checklist")
+        if len(noiDungSach) > SO_KY_TU_MUC_CHECKLIST_TOI_DA:
+            raise DuLieuKhongHopLeError(
+                f"Nội dung mục checklist tối đa {SO_KY_TU_MUC_CHECKLIST_TOI_DA} ký tự", truong_loi="checklist")
+        return noiDungSach
+
+    def _TimMucChecklist(self, maMuc):
+        muc = next((m for m in self._checklist if m["MaMuc"] == maMuc), None)
+        if muc is None:
+            raise KhongTimThayError(f"Không tìm thấy mục checklist '{maMuc}' trong công việc '{self.ma_cong_viec}'",
+                                    loai_tai_nguyen="Checklist", khoa_tim_kiem=maMuc)
+        return muc
+
+    def ThemMucChecklist(self, noiDung):
+        """Thêm một mục chưa xong vào cuối checklist; trả về dict mục vừa thêm."""
+        noiDungSach = self._KiemTraNoiDungMuc(noiDung)
+        if len(self._checklist) >= SO_MUC_CHECKLIST_TOI_DA:
+            raise DuLieuKhongHopLeError(f"Checklist tối đa {SO_MUC_CHECKLIST_TOI_DA} mục", truong_loi="checklist")
+        soDaDung = [int(m["MaMuc"][3:]) for m in self._checklist if re.fullmatch(r"CL-\d+", m["MaMuc"])]
+        muc = {"MaMuc": f"CL-{(max(soDaDung) + 1) if soDaDung else 1}", "NoiDung": noiDungSach, "DaXong": False}
+        self._checklist.append(muc)
+        return muc
+
+    def DanhDauMucChecklist(self, maMuc, daXong=True):
+        muc = self._TimMucChecklist(maMuc)
+        muc["DaXong"] = bool(daXong)
+        return muc
+
+    def SuaMucChecklist(self, maMuc, noiDung):
+        muc = self._TimMucChecklist(maMuc)
+        muc["NoiDung"] = self._KiemTraNoiDungMuc(noiDung)
+        return muc
+
+    def XoaMucChecklist(self, maMuc):
+        muc = self._TimMucChecklist(maMuc)
+        self._checklist.remove(muc)
+        return muc
+
+    def TinhTienDoChecklist(self):
+        """Trả về (số mục đã xong, tổng số mục)."""
+        return sum(1 for m in self._checklist if m["DaXong"]), len(self._checklist)
+
     # ==================== PHƯƠNG THỨC BÌNH LUẬN ====================
     def them_binh_luan(self, binh_luan):
         """Thêm một đối tượng BinhLuan vào thẻ công việc."""
@@ -287,7 +355,8 @@ class CongViec(ABC):
             "LyDoChuaHoanThanh": self.ly_do_chua_hoan_thanh,
             "NguoiDanhDau": self.nguoi_danh_dau,
             "ThoiGianDanhDau": self.thoi_gian_danh_dau,
-            "TrangThaiTruoc": self.trang_thai_truoc
+            "TrangThaiTruoc": self.trang_thai_truoc,
+            "Checklist": [dict(muc) for muc in self.checklist]
         }
 
     @classmethod
@@ -353,6 +422,9 @@ class CongViec(ABC):
             ("trang_thai_truoc", "TrangThaiTruoc", ""),
         ):
             setattr(cv, attr, data.get(key, default))
+        duLieuChecklist = data.get("Checklist", [])
+        cv.checklist = [dict(muc) for muc in duLieuChecklist if isinstance(muc, dict)] \
+            if isinstance(duLieuChecklist, list) else []
         return cv
 
     def chuyen_trang_thai(self, trang_thai_moi):

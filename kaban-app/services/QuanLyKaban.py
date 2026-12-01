@@ -3,6 +3,7 @@ from services.XacThucService import XacThucService
 from services.DuAnService import DuAnService
 from services.CongViecService import CongViecService
 from services.QuyTrinhService import QuyTrinhService
+from services.MoRongKanbanService import MoRongKanbanService
 from models.DuAn import DuAn
 from models.CongViec import CongViec
 
@@ -35,6 +36,7 @@ class QuanLyKanban:
         self.du_an_service = DuAnService(self.bo_luu_tru, self.xac_thuc)
         self.cong_viec_service = CongViecService(self.du_an_service, self.xac_thuc, self.bo_luu_tru)
         self.quy_trinh = QuyTrinhService(self.du_an_service, self.xac_thuc, self.bo_luu_tru)
+        self.mo_rong = MoRongKanbanService(self.du_an_service, self.cong_viec_service, self.xac_thuc, self.bo_luu_tru)
 
     # ==================== PROPERTIES TƯƠNG THÍCH ====================
     @property
@@ -304,7 +306,7 @@ class QuanLyKanban:
         kw = str(tu_khoa or "").strip().lower()
         ket_qua = []
         for da in self.lay_danh_sach_du_an():
-            if not self.kiem_tra_quyen_du_an(da):
+            if da.da_luu_tru or not self.kiem_tra_quyen_du_an(da):
                 continue
             for cv in da.cong_viec:
                 if not kw or any(
@@ -322,6 +324,37 @@ class QuanLyKanban:
 
     def loc_theo_muc_uu_tien(self, du_an: DuAn, muc_uu_tien: str):
         return self.cong_viec_service.loc_theo_muc_uu_tien(du_an, muc_uu_tien)
+
+    # ==================== MỞ RỘNG KIỂU TRELLO (ĐỢT 1) ====================
+    def ThemMucChecklist(self, duAn: DuAn, maCongViec: str, noiDung: str):
+        return self.mo_rong.ThemMucChecklist(duAn, maCongViec, noiDung)
+
+    def DanhDauMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str, daXong: bool = True):
+        return self.mo_rong.DanhDauMucChecklist(duAn, maCongViec, maMuc, daXong)
+
+    def SuaMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str, noiDung: str):
+        return self.mo_rong.SuaMucChecklist(duAn, maCongViec, maMuc, noiDung)
+
+    def XoaMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str):
+        return self.mo_rong.XoaMucChecklist(duAn, maCongViec, maMuc)
+
+    def SaoChepCongViec(self, duAnNguon: DuAn, maCongViec: str, duAnDich: DuAn = None, nguoiPhuTrach: str = None):
+        return self.mo_rong.SaoChepCongViec(duAnNguon, maCongViec, duAnDich, nguoiPhuTrach)
+
+    def ChuyenCongViecSangDuAn(self, duAnNguon: DuAn, maCongViec: str, duAnDich: DuAn):
+        return self.mo_rong.ChuyenCongViecSangDuAn(duAnNguon, maCongViec, duAnDich)
+
+    def LuuTruDuAn(self, maDuAn: str):
+        return self.mo_rong.LuuTruDuAn(maDuAn)
+
+    def KhoiPhucDuAn(self, maDuAn: str):
+        return self.mo_rong.KhoiPhucDuAn(maDuAn)
+
+    def LayDanhSachDuAnDangHoatDong(self):
+        return self.mo_rong.LayDanhSachDuAnDangHoatDong()
+
+    def LayDanhSachDuAnDaLuuTru(self):
+        return self.mo_rong.LayDanhSachDuAnDaLuuTru()
 
 
 # Re-export để tương thích ngược nếu có file import BoLuuTru từ module QuanLyKaban

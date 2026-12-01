@@ -27,6 +27,18 @@ class DuAn:
         self.ngay_tao = ngay_tao if ngay_tao is not None else datetime.now().strftime("%Y-%m-%d")
         self.nhom = nhom if nhom is not None else {}
         self.thanh_vien_da_roi = thanh_vien_da_roi if thanh_vien_da_roi is not None else []
+        # Lưu trữ (archive): dự án bị ẩn khỏi bảng và chỉ đọc cho tới khi admin khôi phục.
+        self.da_luu_tru = False
+        self.nguoi_luu_tru = ""
+        self.thoi_gian_luu_tru = ""
+
+    def KiemTraChoPhepSua(self):
+        """Ném KhongCoQuyenError nếu dự án đang lưu trữ (chỉ đọc)."""
+        if self.da_luu_tru:
+            from exceptions import KhongCoQuyenError
+            raise KhongCoQuyenError(
+                f"Dự án '{self.ma_du_an}' đang được lưu trữ (chỉ đọc). Hãy khôi phục dự án trước khi chỉnh sửa",
+                hanh_dong="SUA_DU_AN_LUU_TRU")
 
     # ==================== ĐÓNG GÓI THUỘC TÍNH (PROPERTIES) ====================
     @property
@@ -250,6 +262,9 @@ class DuAn:
             "NgayTao": self.ngay_tao,
             "Nhom": self.nhom,
             "ThanhVienDaRoi": self.thanh_vien_da_roi,
+            "DaLuuTru": self.da_luu_tru,
+            "NguoiLuuTru": self.nguoi_luu_tru,
+            "ThoiGianLuuTru": self.thoi_gian_luu_tru,
         }
 
     @classmethod
@@ -268,7 +283,7 @@ class DuAn:
             if cv is not None:
                 danh_sach_cv.append(cv)
 
-        return cls(
+        duAn = cls(
             ma_du_an=data.get("MaDuAn"),
             ten_du_an=data.get("TenDuAn"),
             danh_sach_cot=data.get("DanhSachCot"),
@@ -278,6 +293,10 @@ class DuAn:
             nhom=data.get("Nhom", {}),
             thanh_vien_da_roi=data.get("ThanhVienDaRoi", []),
         )
+        duAn.da_luu_tru = bool(data.get("DaLuuTru", False))
+        duAn.nguoi_luu_tru = str(data.get("NguoiLuuTru", "") or "")
+        duAn.thoi_gian_luu_tru = str(data.get("ThoiGianLuuTru", "") or "")
+        return duAn
 
     def __str__(self):
         return (f"DuAn(MaDuAn={self.ma_du_an}, TenDuAn='{self.ten_du_an}', "

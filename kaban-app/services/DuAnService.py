@@ -103,6 +103,7 @@ class DuAnService:
 
     def them_thanh_vien_du_an(self, du_an: DuAn, ten_dang_nhap: str):
         """Thêm thành viên vào dự án và đồng bộ lưu trữ file (kèm Rollback)."""
+        du_an.KiemTraChoPhepSua()
         nd = getattr(self.xac_thuc_service, "nguoi_dung_hien_tai", None)
         la_leader = nd is not None and nd.vai_tro == "truong_nhom" and nd.ten_dang_nhap in du_an.nhom
         if nd is None or (nd.vai_tro != "quan_tri" and not la_leader):
@@ -142,6 +143,7 @@ class DuAnService:
 
     def xoa_thanh_vien_du_an(self, du_an: DuAn, ten_dang_nhap: str):
         """Xóa thành viên khỏi dự án và đồng bộ lưu trữ file (kèm Rollback)."""
+        du_an.KiemTraChoPhepSua()
         nguoi_dung = getattr(self.xac_thuc_service, "nguoi_dung_hien_tai", None)
         la_admin = nguoi_dung is not None and nguoi_dung.vai_tro == "quan_tri"
         la_leader_nhom = (nguoi_dung is not None and nguoi_dung.vai_tro == "truong_nhom" and

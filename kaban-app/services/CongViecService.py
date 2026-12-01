@@ -39,6 +39,7 @@ class CongViecService:
     def tao_cong_viec(self, du_an: DuAn, du_lieu: dict, la_cong_viec_khan: bool = False):
         """Tạo mới công việc kèm kiểm tra quyền, validation và Rollback nếu lưu lỗi."""
         self.xac_thuc_service.kiem_tra_quyen_du_an(du_an, bat_loi=True)
+        du_an.KiemTraChoPhepSua()
 
         if not isinstance(du_lieu, dict):
             raise DuLieuKhongHopLeError("Dữ liệu công việc phải là dictionary")
@@ -121,6 +122,7 @@ class CongViecService:
             )
 
         self.xac_thuc_service.kiem_tra_quyen_cong_viec(cv, bat_loi=True, du_an=du_an)
+        du_an.KiemTraChoPhepSua()
         if not isinstance(du_lieu_moi, dict):
             raise DuLieuKhongHopLeError("Dữ liệu cập nhật công việc phải là dictionary")
         # Trạng thái chỉ đổi qua chuyen_trang_thai() hoặc các hàm trong QuyTrinhService,
@@ -175,6 +177,7 @@ class CongViecService:
             raise KhongTimThayError(f"Không tìm thấy công việc '{ma_cong_viec}'", loai_tai_nguyen="CongViec", khoa_tim_kiem=ma_cong_viec)
 
         self.xac_thuc_service.kiem_tra_quyen_cong_viec(cv, bat_loi=True, du_an=du_an)
+        du_an.KiemTraChoPhepSua()
         if cv.trang_thai_duyet != "da_duyet" or cv.trang_thai == "Đã hủy":
             raise KhongCoQuyenError("Công việc chưa được duyệt hoặc đã hủy")
         if cv.trang_thai == "Hoàn thành" and trang_thai_moi != "Hoàn thành":
@@ -228,6 +231,7 @@ class CongViecService:
     def them_binh_luan_cong_viec(self, du_an: DuAn, ma_cong_viec: str, noi_dung: str):
         """Thêm bình luận vào công việc; kiểm tra quyền và Rollback nếu lưu lỗi."""
         self.xac_thuc_service.kiem_tra_quyen_du_an(du_an, bat_loi=True)
+        du_an.KiemTraChoPhepSua()
 
         cv = du_an.tim_cong_viec_theo_ma(ma_cong_viec)
         if cv is None:
@@ -287,6 +291,7 @@ class CongViecService:
     def xoa_binh_luan_cong_viec(self, du_an: DuAn, ma_cong_viec: str, ma_binh_luan: str):
         """Xóa bình luận khỏi công việc (người tạo hoặc quản trị viên có quyền)."""
         self.xac_thuc_service.kiem_tra_quyen_du_an(du_an, bat_loi=True)
+        du_an.KiemTraChoPhepSua()
 
         cv = du_an.tim_cong_viec_theo_ma(ma_cong_viec)
         if cv is None:
