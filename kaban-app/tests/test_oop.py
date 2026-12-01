@@ -1,3 +1,6 @@
+import os
+import shutil
+import tempfile
 import unittest
 from unittest.mock import patch
 from datetime import datetime, timedelta
@@ -20,7 +23,17 @@ from exceptions import (
 class TestOOPVaXuLyLoiKanban(unittest.TestCase):
 
     def setUp(self):
-        self.ql = QuanLyKanban(TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC)
+        # Chạy trên bản sao dữ liệu trong thư mục tạm để test không ghi đè data/ thật.
+        thuMucTam = tempfile.TemporaryDirectory()
+        self.addCleanup(thuMucTam.cleanup)
+        fileDuAnTam = os.path.join(thuMucTam.name, "du_an.json")
+        fileDuLieuMocTam = os.path.join(thuMucTam.name, "du_lieu_moc.json")
+        for fileGoc, fileTam in ((TEN_FILE_DU_AN, fileDuAnTam), (TEN_FILE_DU_LIEU_MOC, fileDuLieuMocTam)):
+            if os.path.exists(fileGoc):
+                shutil.copyfile(fileGoc, fileTam)
+        self.ql = QuanLyKanban(fileDuAnTam, fileDuLieuMocTam)
+        self.ql.bo_luu_tru.ten_file_nhat_ky = os.path.join(thuMucTam.name, "nhat_ky.json")
+        self.ql.bo_luu_tru.ten_file_viec_chua_hoan_thanh = os.path.join(thuMucTam.name, "viec_chua_hoan_thanh.jsonl")
         self.hom_nay = datetime.now().date()
         self.hom_qua = (self.hom_nay - timedelta(days=1)).strftime("%Y-%m-%d")
         self.hai_ngay_toi = (self.hom_nay + timedelta(days=2)).strftime("%Y-%m-%d")
