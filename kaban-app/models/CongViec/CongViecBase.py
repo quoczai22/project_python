@@ -3,6 +3,7 @@ from datetime import datetime
 import re
 from config import NHAN_HOP_LE, MUC_UU_TIEN_HOP_LE, TRANG_THAI_HOP_LE
 from exceptions import DuLieuKhongHopLeError, KhongTimThayError
+from logger import logger
 TRANG_THAI_DANG_XU_LY = ("Đang làm", "Kiểm tra")
 SO_MUC_CHECKLIST_TOI_DA = 50
 SO_KY_TU_MUC_CHECKLIST_TOI_DA = 200
@@ -214,16 +215,32 @@ class CongViec(ABC):
 
     @checklist.setter
     def checklist(self, value):
-        """Mỗi mục: {"MaMuc": "CL-1", "NoiDung": str, "DaXong": bool}. Dữ liệu sai bị loại bỏ khi nạp."""
+        """Mỗi mục: {"MaMuc": "CL-1", "NoiDung": str, "DaXong": bool}.
+
+        Khi nạp dữ liệu: bỏ mục sai cấu trúc, cấp mã mới cho mục trùng/sai mã,
+        cắt nội dung quá dài và chỉ giữ tối đa SO_MUC_CHECKLIST_TOI_DA mục (có ghi log cảnh báo).
+        """
         if not isinstance(value, list):
             raise DuLieuKhongHopLeError("Checklist phải là list", truong_loi="checklist")
-        danhSachHopLe = []
-        for muc in value:
-            if (isinstance(muc, dict) and str(muc.get("MaMuc", "")).strip()
-                    and str(muc.get("NoiDung", "")).strip()):
-                danhSachHopLe.append({"MaMuc": str(muc["MaMuc"]).strip(),
-                                      "NoiDung": str(muc["NoiDung"]).strip(),
-                                      "DaXong": bool(muc.get("DaXong", False))})
+        hopLe = [m for m in value if isinstance(m, dict) and str(m.get("NoiDung", "")).strip()]
+        if len(hopLe) > SO_MUC_CHECKLIST_TOI_DA:
+            logger.warning(f"Checklist của '{self.ma_cong_viec}' có {len(hopLe)} mục, chỉ giữ "
+                           f"{SO_MUC_CHECKLIST_TOI_DA} mục đầu")
+            hopLe = hopLe[:SO_MUC_CHECKLIST_TOI_DA]
+        maHopLe = [str(m.get("MaMuc", "")).strip() for m in hopLe]
+        soLonNhat = max([int(ma[3:]) for ma in maHopLe if re.fullmatch(r"CL-\d+", ma)] or [0])
+        daDung, danhSachHopLe = set(), []
+        for muc, maMuc in zip(hopLe, maHopLe):
+            if not re.fullmatch(r"CL-\d+", maMuc) or maMuc in daDung:
+                soLonNhat += 1
+                maMuc = f"CL-{soLonNhat}"
+            daDung.add(maMuc)
+            noiDung = str(muc["NoiDung"]).strip()
+            if len(noiDung) > SO_KY_TU_MUC_CHECKLIST_TOI_DA:
+                logger.warning(f"Cắt bớt mục checklist {maMuc} của '{self.ma_cong_viec}' quá "
+                               f"{SO_KY_TU_MUC_CHECKLIST_TOI_DA} ký tự")
+                noiDung = noiDung[:SO_KY_TU_MUC_CHECKLIST_TOI_DA]
+            danhSachHopLe.append({"MaMuc": maMuc, "NoiDung": noiDung, "DaXong": muc.get("DaXong") in (True, "true", "True", "1")})
         self._checklist = danhSachHopLe
 
     @staticmethod
@@ -254,8 +271,11 @@ class CongViec(ABC):
         return muc
 
     def DanhDauMucChecklist(self, maMuc, daXong=True):
+        if not isinstance(daXong, bool):
+            raise DuLieuKhongHopLeError("Trạng thái mục checklist phải là True/False", truong_loi="checklist",
+                                        gia_tri=daXong)
         muc = self._TimMucChecklist(maMuc)
-        muc["DaXong"] = bool(daXong)
+        muc["DaXong"] = daXong
         return muc
 
     def SuaMucChecklist(self, maMuc, noiDung):

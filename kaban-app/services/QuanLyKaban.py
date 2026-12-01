@@ -137,6 +137,7 @@ class QuanLyKanban:
         from models.NguoiDung.TruongNhom import TruongNhom
         if self.nguoi_dung_hien_tai is None or self.nguoi_dung_hien_tai.vai_tro != "quan_tri":
             raise KhongCoQuyenError("Chỉ admin được cấp quyền trưởng nhóm")
+        du_an.KiemTraChoPhepSua()
         ds = self.lay_danh_sach_nguoi_dung()
         nd = next((x for x in ds if x.ten_dang_nhap == ten_dang_nhap), None)
         if nd is None or ten_dang_nhap not in du_an.thanh_vien_tham_gia:
@@ -154,6 +155,7 @@ class QuanLyKanban:
         from exceptions import KhongCoQuyenError
         if self.nguoi_dung_hien_tai is None or self.nguoi_dung_hien_tai.vai_tro != "quan_tri":
             raise KhongCoQuyenError("Chỉ admin được tạo tài khoản Leader")
+        du_an.KiemTraChoPhepSua()  # kiểm tra trước khi tạo tài khoản để không bị làm dở
         self.dang_ky(ten_dang_nhap, mat_khau, ho_ten, email)
         self.them_thanh_vien_du_an(du_an, ten_dang_nhap)
         self.cap_quyen_truong_nhom(du_an, ten_dang_nhap)
@@ -199,6 +201,7 @@ class QuanLyKanban:
         from exceptions import KhongCoQuyenError, DuLieuKhongHopLeError
         if self.nguoi_dung_hien_tai is None or self.nguoi_dung_hien_tai.vai_tro != "quan_tri":
             raise KhongCoQuyenError("Chỉ admin được phân nhóm")
+        du_an.KiemTraChoPhepSua()
         if leader not in du_an.nhom or thanh_vien not in du_an.thanh_vien_tham_gia:
             raise DuLieuKhongHopLeError("Leader hoặc thành viên chưa thuộc dự án")
         if thanh_vien in du_an.nhom or any(thanh_vien in ds for ds in du_an.nhom.values()):
@@ -218,6 +221,7 @@ class QuanLyKanban:
         from exceptions import KhongCoQuyenError, DuLieuKhongHopLeError
         if self.nguoi_dung_hien_tai is None or self.nguoi_dung_hien_tai.vai_tro != "quan_tri":
             raise KhongCoQuyenError("Chỉ admin được chuyển nhóm thành viên")
+        du_an.KiemTraChoPhepSua()
         if thanh_vien not in du_an.thanh_vien_tham_gia or thanh_vien in du_an.nhom:
             raise DuLieuKhongHopLeError("Chỉ chuyển nhóm được cho thành viên thường thuộc dự án")
         leader_dich = (leader_moi or "").strip()
