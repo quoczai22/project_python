@@ -14,6 +14,7 @@ from exceptions import (
 )
 from ui.styles import theme
 from ui.components.comment_box import CommentBoxComponent
+from ui.components.checklist_box import ChecklistBoxComponent
 from utils.helpers import can_giua
 
 
@@ -36,7 +37,7 @@ class TaskDialog(tk.Toplevel):
         tieu_de_cs = f"Chi tiết công việc - {cong_viec.ma_cong_viec}" if cong_viec else "Thêm công việc mới"
         self.title(tieu_de_cs)
         self.configure(bg=theme.MAU_THE)
-        self.minsize(720, 680 if cong_viec else 580)
+        self.minsize(720, 760 if cong_viec else 580)
         self.transient(master)
         self.protocol("WM_DELETE_WINDOW", self._dong)
 
@@ -74,7 +75,7 @@ class TaskDialog(tk.Toplevel):
             self._dat_ngay(self.ent_ket_thuc, self._ngay_kt_mac_dinh)
             self._cap_nhat_goi_y_han()
 
-        can_giua(self, 760, 830 if cong_viec else 620)
+        can_giua(self, 760, 920 if cong_viec else 620)
         if self.co_quyen_sua:
             self.ent_tieu_de.focus_set()
         self.bind("<Escape>", lambda _e: self._dong())
@@ -245,6 +246,10 @@ class TaskDialog(tk.Toplevel):
         self.chk_khan.pack(anchor="w", pady=(2, 6))
 
         if self.cong_viec:
+            self.checklist_box = ChecklistBoxComponent(
+                khung, self.ql, self.du_an, self.cong_viec, co_quyen_sua=self.co_quyen_sua,
+                khi_thay_doi=self._khi_binh_luan_thay_doi, bao_loi_cb=lambda msg: self._bao_loi(msg, popup=True))
+            self.checklist_box.pack(fill="x", pady=(0, 4))
             self._dung_binh_luan(khung)
 
     def _dat_ngay(self, o_chon_ngay, chuoi_ngay):

@@ -31,7 +31,9 @@ class AppMenuBar(tk.Menu):
                 ("Tạo dự án mới", self.cb.get("tao_du_an")),
                 ("Quản lý thành viên", self.cb.get("quan_ly_thanh_vien")),
                 ("Xuất báo cáo tiến độ ra file...", self.cb.get("xuat_bao_cao")),
+                ("Dự án đã lưu trữ...", self.cb.get("du_an_luu_tru")),
                 None,
+                ("Lưu trữ dự án hiện tại", self.cb.get("luu_tru_du_an")),
                 ("Xóa dự án hiện tại", self.cb.get("xoa_du_an"))
             ]),
             ("Công việc", [
@@ -39,6 +41,8 @@ class AppMenuBar(tk.Menu):
                 ("Tìm kiếm mọi dự án...", self.cb.get("tim_toan_bo")),
                 ("Lấy mẫu từ API...", self.cb.get("nhap_tu_api")),
                 ("Duyệt và khôi phục...", self.cb.get("quy_trinh")),
+                ("Sao chép thẻ đang chọn...", self.cb.get("sao_chep_the")),
+                ("Chuyển thẻ sang dự án khác...", self.cb.get("chuyen_the_du_an")),
                 None,
                 ("Xem thống kê", self.cb.get("mo_thong_ke"))
             ])
