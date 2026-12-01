@@ -22,7 +22,7 @@ class TopbarComponent(tk.Frame):
                  khi_mo_thong_ke=None, khi_ql_thanh_vien=None,
                  khi_xoa_du_an=None, khi_thay_doi_loc=None,
                  khi_dat_lai_loc=None, khi_doi_che_do=None,
-                 khi_tim_toan_bo=None, khi_bat_chat=None):
+                 khi_tim_toan_bo=None, khi_bat_chat=None, khi_mo_thong_bao=None):
         super().__init__(master, bg=theme.MAU_NEN)
 
         self.khi_them_viec = khi_them_viec
@@ -35,6 +35,7 @@ class TopbarComponent(tk.Frame):
         self.khi_doi_che_do = khi_doi_che_do
         self.khi_tim_toan_bo = khi_tim_toan_bo
         self.khi_bat_chat = khi_bat_chat
+        self.khiMoThongBao = khi_mo_thong_bao
 
         self.var_tim_kiem = tk.StringVar()
         self.var_uu_tien = tk.StringVar(value=TAT_CA)
@@ -90,6 +91,16 @@ class TopbarComponent(tk.Frame):
             text_color="#0f172a", font=theme.FONT_NHO_DAM
         )
         self.btn_chat.pack(side="left", padx=(0, 6))
+
+        self.btnThongBao = ctk.CTkButton(
+            cum_nut, text="Thông báo",
+            command=lambda: self.khiMoThongBao() if self.khiMoThongBao else None,
+            width=104, height=32, corner_radius=0,
+            fg_color="#ffffff", hover_color="#f1f5f9",
+            border_width=1, border_color="#cbd5e1",
+            text_color="#0f172a", font=theme.FONT_NHO_DAM
+        )
+        self.btnThongBao.pack(side="left", padx=(0, 6))
 
         self.btn_thanh_vien = ctk.CTkButton(
             cum_nut, text="Thành viên",
@@ -253,6 +264,13 @@ class TopbarComponent(tk.Frame):
             self.btn_chat.configure(text="● Chat", text_color=theme.MAU_HOAN_THANH)
         else:
             self.btn_chat.configure(text="Chat", text_color="#0f172a")
+
+    def DatSoThongBao(self, soChuaDoc: int, soSapHan: int = 0):
+        """Hiện số thông báo chưa đọc và số việc sắp/quá hạn trên nút Thông báo."""
+        tong = soChuaDoc + soSapHan
+        self.btnThongBao.configure(
+            text=f"Thông báo ({tong})" if tong else "Thông báo",
+            text_color=theme.MAU_LOI if soChuaDoc else (theme.MAU_CANH_BAO if soSapHan else "#0f172a"))
 
     def _khi_bam_thanh_vien(self):
         if self.khi_ql_thanh_vien:

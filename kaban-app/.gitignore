@@ -68,6 +68,8 @@ data/backup/
 *.loi-*
 *.tmp
 data/*.jsonl
+# Thông báo trong ứng dụng: dữ liệu chạy local của từng máy
+data/thong_bao.json
 
 # Log files
 *.log

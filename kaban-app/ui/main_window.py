@@ -26,6 +26,7 @@ from ui.dialogs.quy_trinh_dialog import (
     QuyTrinhDialog, yeu_cau_mo_lai_popup, yeu_cau_gia_han_popup,
     danh_dau_chua_hoan_thanh_popup, nhap_tu_api_popup, xuat_bao_cao_popup
 )
+from ui.dialogs.thong_bao_dialog import ThongBaoDialog
 from ui.dialogs.mo_rong_dialog import (
     SaoChepThePopup, ChuyenTheSangDuAnPopup, LuuTruDuAnPopup, DuAnLuuTruDialog
 )
@@ -63,6 +64,20 @@ class MainWindow(tk.Toplevel):
 
     def mo_chat(self):
         ChatDialog(self, self.ql, khi_xong=self._cap_nhat_nut_chat)
+
+    def MoThongBao(self):
+        ThongBaoDialog(self, self.ql, khiMoCongViec=self.MoCongViecTheoMa, khiDong=self.CapNhatNutThongBao)
+
+    def MoCongViecTheoMa(self, maDuAn, maCongViec):
+        self._nap_du_an(chon_ma=maDuAn)
+        congViec = self.du_an.tim_cong_viec_theo_ma(maCongViec) if self.du_an and self.du_an.ma_du_an == maDuAn else None
+        if congViec is None:
+            messagebox.showinfo("Thông báo", f"Không mở được {maCongViec}: công việc đã chuyển, dự án đã lưu trữ hoặc bạn không còn quyền xem.", parent=self)
+            return
+        self.mo_the(congViec)
+
+    def CapNhatNutThongBao(self):
+        self.topbar.DatSoThongBao(self.ql.DemThongBaoChuaDoc(), len(self.ql.LayViecSapToiHan()))
 
     def _cap_nhat_nut_chat(self):
         self.topbar.dat_trang_thai_chat(getattr(self.ql, "chat", None) is not None)
@@ -143,7 +158,7 @@ class MainWindow(tk.Toplevel):
             khi_ql_thanh_vien=self.quan_ly_thanh_vien, khi_xoa_du_an=self.xoa_du_an_hien_tai,
             khi_thay_doi_loc=self.ve_lai, khi_dat_lai_loc=self.ve_lai,
             khi_doi_che_do=self._doi_che_do_xem, khi_tim_toan_bo=self.mo_tim_kiem_toan_bo,
-            khi_bat_chat=self.mo_chat
+            khi_bat_chat=self.mo_chat, khi_mo_thong_bao=self.MoThongBao
         )
         self.topbar.pack(fill="x")
         self._cap_nhat_nut_chat()
@@ -300,6 +315,7 @@ class MainWindow(tk.Toplevel):
 
     def ve_lai(self):
         """Vẽ lại toàn bộ thẻ công việc, danh sách treeview và KPI."""
+        self.CapNhatNutThongBao()
         if not self.du_an:
             self.board_view.cap_nhat_kpi(0, 0, 0, 0)
             self.topbar.cap_nhat_tien_do(0, 0)

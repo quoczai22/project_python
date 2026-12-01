@@ -4,6 +4,7 @@ from services.DuAnService import DuAnService
 from services.CongViecService import CongViecService
 from services.QuyTrinhService import QuyTrinhService
 from services.MoRongKanbanService import MoRongKanbanService
+from services.ThongBaoService import ThongBaoService
 from models.DuAn import DuAn
 from models.CongViec import CongViec
 
@@ -37,6 +38,7 @@ class QuanLyKanban:
         self.cong_viec_service = CongViecService(self.du_an_service, self.xac_thuc, self.bo_luu_tru)
         self.quy_trinh = QuyTrinhService(self.du_an_service, self.xac_thuc, self.bo_luu_tru)
         self.mo_rong = MoRongKanbanService(self.du_an_service, self.cong_viec_service, self.xac_thuc, self.bo_luu_tru)
+        self.thong_bao = ThongBaoService(self.du_an_service, self.xac_thuc, self.bo_luu_tru)
 
     # ==================== PROPERTIES TƯƠNG THÍCH ====================
     @property
@@ -238,50 +240,84 @@ class QuanLyKanban:
 
     # ==================== QUẢN LÝ CÔNG VIỆC ====================
     def tao_cong_viec(self, du_an: DuAn, du_lieu: dict, la_cong_viec_khan: bool = False):
-        return self.cong_viec_service.tao_cong_viec(du_an, du_lieu, la_cong_viec_khan)
+        congViec = self.cong_viec_service.tao_cong_viec(du_an, du_lieu, la_cong_viec_khan)
+        self.thong_bao.SauKhiTaoCongViec(du_an, congViec)
+        return congViec
 
     def cap_nhat_cong_viec(self, du_an: DuAn, ma_cong_viec: str, du_lieu_moi: dict):
-        return self.cong_viec_service.cap_nhat_cong_viec(du_an, ma_cong_viec, du_lieu_moi)
+        congViecCu = du_an.tim_cong_viec_theo_ma(ma_cong_viec) if du_an is not None else None
+        nguoiCu = getattr(congViecCu, "nguoi_phu_trach", None)
+        congViec = self.cong_viec_service.cap_nhat_cong_viec(du_an, ma_cong_viec, du_lieu_moi)
+        self.thong_bao.SauKhiDoiNguoiPhuTrach(du_an, congViec, nguoiCu)
+        return congViec
 
     def xoa_cong_viec(self, du_an: DuAn, ma_cong_viec: str):
         return self.quy_trinh.huy_cong_viec(du_an, ma_cong_viec, "Hủy từ giao diện")
 
     def huy_cong_viec(self, du_an, ma_cong_viec, ly_do):
-        return self.quy_trinh.huy_cong_viec(du_an, ma_cong_viec, ly_do)
+        congViec = self.quy_trinh.huy_cong_viec(du_an, ma_cong_viec, ly_do)
+        self.thong_bao.SauKhiDoiTrangThaiQuyTrinh(du_an, congViec, f"đã bị hủy: {str(ly_do).strip()}")
+        return congViec
 
     def danh_dau_chua_hoan_thanh(self, du_an, ma_cong_viec, ly_do):
-        return self.quy_trinh.danh_dau_chua_hoan_thanh(du_an, ma_cong_viec, ly_do)
+        congViec = self.quy_trinh.danh_dau_chua_hoan_thanh(du_an, ma_cong_viec, ly_do)
+        self.thong_bao.SauKhiDoiTrangThaiQuyTrinh(du_an, congViec, f"bị đánh dấu Chưa hoàn thành: {str(ly_do).strip()}")
+        return congViec
 
     def khoi_phuc_cong_viec(self, du_an, ma_cong_viec):
         return self.quy_trinh.khoi_phuc_cong_viec(du_an, ma_cong_viec)
 
     def duyet_cong_viec(self, du_an, ma_cong_viec, chap_nhan=True):
-        return self.quy_trinh.duyet_cong_viec(du_an, ma_cong_viec, chap_nhan)
+        congViec = self.quy_trinh.duyet_cong_viec(du_an, ma_cong_viec, chap_nhan)
+        self.thong_bao.SauKhiDuyetCongViec(du_an, congViec, chap_nhan)
+        return congViec
 
     def gui_lai_cong_viec(self, du_an, ma_cong_viec):
         return self.quy_trinh.gui_lai_cong_viec(du_an, ma_cong_viec)
 
     def duyet_hoan_thanh(self, du_an, ma_cong_viec, chap_nhan=True, ly_do=""):
-        return self.quy_trinh.duyet_hoan_thanh(du_an, ma_cong_viec, chap_nhan, ly_do)
+        congViec = self.quy_trinh.duyet_hoan_thanh(du_an, ma_cong_viec, chap_nhan, ly_do)
+        self.thong_bao.SauKhiDuyetHoanThanh(du_an, congViec, chap_nhan, ly_do)
+        return congViec
 
     def yeu_cau_mo_lai(self, du_an, ma_cong_viec, ly_do):
-        return self.quy_trinh.yeu_cau_mo_lai(du_an, ma_cong_viec, ly_do)
+        congViec = self.quy_trinh.yeu_cau_mo_lai(du_an, ma_cong_viec, ly_do)
+        self.thong_bao.SauKhiGuiYeuCau(du_an, congViec, "mở lại")
+        return congViec
 
     def duyet_mo_lai(self, du_an, ma_cong_viec, chap_nhan=True):
-        return self.quy_trinh.duyet_mo_lai(du_an, ma_cong_viec, chap_nhan)
+        nguoiYeuCau = self._LayNguoiYeuCau(du_an, ma_cong_viec, "yeu_cau_mo_lai")
+        congViec = self.quy_trinh.duyet_mo_lai(du_an, ma_cong_viec, chap_nhan)
+        self.thong_bao.SauKhiDuyetYeuCau(du_an, congViec, "mở lại", nguoiYeuCau, chap_nhan)
+        return congViec
 
     def yeu_cau_gia_han(self, du_an, ma_cong_viec, han_moi, ly_do):
-        return self.quy_trinh.yeu_cau_gia_han(du_an, ma_cong_viec, han_moi, ly_do)
+        congViec = self.quy_trinh.yeu_cau_gia_han(du_an, ma_cong_viec, han_moi, ly_do)
+        self.thong_bao.SauKhiGuiYeuCau(du_an, congViec, f"gia hạn tới {han_moi}")
+        return congViec
 
     def duyet_gia_han(self, du_an, ma_cong_viec, chap_nhan=True):
-        return self.quy_trinh.duyet_gia_han(du_an, ma_cong_viec, chap_nhan)
+        nguoiYeuCau = self._LayNguoiYeuCau(du_an, ma_cong_viec, "yeu_cau_gia_han")
+        congViec = self.quy_trinh.duyet_gia_han(du_an, ma_cong_viec, chap_nhan)
+        self.thong_bao.SauKhiDuyetYeuCau(du_an, congViec, "gia hạn", nguoiYeuCau, chap_nhan)
+        return congViec
+
+    @staticmethod
+    def _LayNguoiYeuCau(du_an, ma_cong_viec, thuocTinh):
+        congViec = du_an.tim_cong_viec_theo_ma(ma_cong_viec) if du_an is not None else None
+        yeuCau = getattr(congViec, thuocTinh, None)
+        return yeuCau.get("nguoi", "") if isinstance(yeuCau, dict) else ""
 
     def chuyen_trang_thai(self, du_an: DuAn, ma_cong_viec: str, trang_thai_moi: str):
-        return self.cong_viec_service.chuyen_trang_thai(du_an, ma_cong_viec, trang_thai_moi)
+        ketQua = self.cong_viec_service.chuyen_trang_thai(du_an, ma_cong_viec, trang_thai_moi)
+        self.thong_bao.SauKhiChuyenTrangThai(du_an, du_an.tim_cong_viec_theo_ma(ma_cong_viec), trang_thai_moi)
+        return ketQua
 
     # ==================== QUẢN LÝ BÌNH LUẬN ====================
     def them_binh_luan_cong_viec(self, du_an: DuAn, ma_cong_viec: str, noi_dung: str):
-        return self.cong_viec_service.them_binh_luan_cong_viec(du_an, ma_cong_viec, noi_dung)
+        binhLuan = self.cong_viec_service.them_binh_luan_cong_viec(du_an, ma_cong_viec, noi_dung)
+        self.thong_bao.SauKhiBinhLuan(du_an, du_an.tim_cong_viec_theo_ma(ma_cong_viec), binhLuan)
+        return binhLuan
 
     def ap_dung_binh_luan_tu_xa(self, du_an: DuAn, ma_cong_viec: str, du_lieu_bl: dict):
         return self.cong_viec_service.ap_dung_binh_luan_tu_xa(du_an, ma_cong_viec, du_lieu_bl)
@@ -342,7 +378,10 @@ class QuanLyKanban:
         return self.mo_rong.SaoChepCongViec(duAnNguon, maCongViec, duAnDich, nguoiPhuTrach)
 
     def ChuyenCongViecSangDuAn(self, duAnNguon: DuAn, maCongViec: str, duAnDich: DuAn):
-        return self.mo_rong.ChuyenCongViecSangDuAn(duAnNguon, maCongViec, duAnDich)
+        congViec = self.mo_rong.ChuyenCongViecSangDuAn(duAnNguon, maCongViec, duAnDich)
+        self.thong_bao.SauKhiDoiTrangThaiQuyTrinh(
+            duAnDich, congViec, f"đã được chuyển từ {duAnNguon.ma_du_an} sang {duAnDich.ma_du_an}")
+        return congViec
 
     def LuuTruDuAn(self, maDuAn: str):
         return self.mo_rong.LuuTruDuAn(maDuAn)
@@ -355,6 +394,23 @@ class QuanLyKanban:
 
     def LayDanhSachDuAnDaLuuTru(self):
         return self.mo_rong.LayDanhSachDuAnDaLuuTru()
+
+
+    # ==================== THÔNG BÁO (ĐỢT 2) ====================
+    def LayThongBaoCuaToi(self, chiChuaDoc: bool = False):
+        return self.thong_bao.LayThongBaoCuaToi(chiChuaDoc)
+
+    def DemThongBaoChuaDoc(self):
+        return self.thong_bao.DemThongBaoChuaDoc()
+
+    def DanhDauThongBaoDaDoc(self, maThongBao: str):
+        return self.thong_bao.DanhDauDaDoc(maThongBao)
+
+    def DanhDauTatCaThongBaoDaDoc(self):
+        return self.thong_bao.DanhDauTatCaDaDoc()
+
+    def LayViecSapToiHan(self, soNgay: int = 2):
+        return self.thong_bao.LayViecSapToiHan(soNgay)
 
 
 # Re-export để tương thích ngược nếu có file import BoLuuTru từ module QuanLyKaban
