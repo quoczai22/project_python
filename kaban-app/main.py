@@ -69,19 +69,25 @@ def chay_giao_dien(ql: QuanLyKanban):
 def chuan_bi_du_lieu_khi_dong_goi():
     """Khi chạy từ file .exe (PyInstaller): chép dữ liệu mẫu đã đóng gói ra thư mục data cạnh file .exe.
 
-    Dữ liệu cần nằm cạnh .exe để ghi được và còn nguyên sau khi tắt ứng dụng. Nếu thư mục data
-    đã có du_an.json thì giữ nguyên, không ghi đè dữ liệu của người dùng. Chạy bằng `python main.py` thì bỏ qua.
+    Dữ liệu cần nằm cạnh .exe để ghi được và còn nguyên sau khi tắt ứng dụng. Chỉ chép file còn thiếu,
+    không bao giờ ghi đè file người dùng đã có. Gói exe chỉ chứa file cấu hình (không có tài khoản,
+    dự án); tài khoản mẫu được tạo khi chạy lần đầu. Chạy bằng `python main.py` thì bỏ qua.
     """
     if not getattr(sys, "frozen", False):
         return
     nguon = os.path.join(getattr(sys, "_MEIPASS", ""), "data")
     dich = os.path.join(os.path.dirname(os.path.abspath(sys.executable)), "data")
-    if os.path.isdir(nguon) and not os.path.exists(os.path.join(dich, "du_an.json")):
-        try:
-            shutil.copytree(nguon, dich, dirs_exist_ok=True, ignore=shutil.ignore_patterns("backup"))
-            logger.info(f"Đã chép dữ liệu mẫu ra '{dich}'")
-        except OSError as loi:
-            logger.error(f"Không chép được dữ liệu mẫu (thư mục có thể không cho ghi): {loi}")
+    if not os.path.isdir(nguon):
+        return
+    try:
+        os.makedirs(dich, exist_ok=True)
+        for tenFile in os.listdir(nguon):
+            fileNguon, fileDich = os.path.join(nguon, tenFile), os.path.join(dich, tenFile)
+            if os.path.isfile(fileNguon) and not os.path.exists(fileDich):
+                shutil.copy2(fileNguon, fileDich)
+                logger.info(f"Đã chép dữ liệu mẫu '{tenFile}' ra '{dich}'")
+    except OSError as loi:
+        logger.error(f"Không chép được dữ liệu mẫu (thư mục có thể không cho ghi): {loi}")
 
 
 def lay_dia_chi_chat(argv=None):

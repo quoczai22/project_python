@@ -48,6 +48,21 @@ jobs:
           python -m unittest discover tests -v
           cd ..
 
+      # Chỉ đóng gói file cấu hình theo danh sách cho phép: KHÔNG đóng gói tài khoản (du_lieu_moc.json),
+      # dự án, nhật ký hay thông báo. Exe chạy lần đầu tự tạo tài khoản mẫu admin / khoa.
+      - name: Prepare bundled sample data
+        run: |
+          $dich = "kaban-app/build_data"
+          New-Item -ItemType Directory -Path $dich -Force | Out-Null
+          foreach ($ten in @("api_todos.json", "chat_cau_hinh.json")) {
+            if (Test-Path "kaban-app/data/$ten") { Copy-Item "kaban-app/data/$ten" -Destination $dich }
+          }
+          $cam = @("du_lieu_moc.json", "du_an.json", "nhat_ky.json", "nhat_ky.jsonl", "thong_bao.json")
+          foreach ($ten in $cam) {
+            if (Test-Path "$dich/$ten") { Write-Error "Khong duoc dong goi $ten"; exit 1 }
+          }
+          Get-ChildItem $dich | ForEach-Object { Write-Host "Dong goi: $($_.Name)" }
+
       - name: Build Executable with PyInstaller
         run: |
           cd kaban-app
@@ -56,7 +71,7 @@ jobs:
             --collect-all tkcalendar `
             --collect-all babel `
             --add-data "assets;assets" `
-            --add-data "data;data" `
+            --add-data "build_data;data" `
             main.py
           cd ..
 
