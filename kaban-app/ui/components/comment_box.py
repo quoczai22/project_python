@@ -62,7 +62,7 @@ class CommentBoxComponent(ctk.CTkFrame):
         hang_gui.pack(side="bottom", fill="x", padx=12, pady=(8, 10))
 
         self.ent_bl = theme.tao_entry(
-            hang_gui, placeholder="Nhập nội dung bình luận trao đổi...",
+            hang_gui, placeholder="Nhập bình luận (gõ @tên_đăng_nhập để nhắc ai đó)...",
             cao=38, fg_color="white", font=theme.FONT_CHUAN
         )
         self.ent_bl.pack(side="left", fill="x", expand=True, padx=(0, 8))
