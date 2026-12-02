@@ -20,7 +20,7 @@ class BoardView(tk.Frame):
     def __init__(self, master,
                  khi_chon_task=None, khi_mo_task=None, khi_menu_task=None,
                  khi_keo_task=None, khi_tha_task=None, khi_them_nhanh=None,
-                 khi_chuyen_nhanh=None, khi_dong_hoat_dong=None):
+                 khi_chuyen_nhanh=None, khi_dong_hoat_dong=None, khi_xuat_nhat_ky=None):
         super().__init__(master, bg="#f1f5f9")
 
         self.khi_chon_task = khi_chon_task
@@ -31,6 +31,7 @@ class BoardView(tk.Frame):
         self.khi_them_nhanh = khi_them_nhanh
         self.khi_chuyen_nhanh = khi_chuyen_nhanh
         self.khi_dong_hoat_dong = khi_dong_hoat_dong
+        self.khi_xuat_nhat_ky = khi_xuat_nhat_ky
 
         self.cot_widgets = {}  # {ten_cot: ColumnWidget}
         self.che_do_xem = "Bảng Kanban"
@@ -146,6 +147,14 @@ class BoardView(tk.Frame):
             border_width=0, text_color="#64748b", font=theme.FONT_NHO_DAM
         )
         btn_dong_hd.pack(side="right")
+
+        ctk.CTkButton(
+            dau_hd, text="Xuất CSV",
+            command=lambda: self.khi_xuat_nhat_ky() if self.khi_xuat_nhat_ky else None,
+            width=66, height=22, corner_radius=0,
+            fg_color="#f1f5f9", hover_color="#e2e8f0",
+            border_width=0, text_color="#334155", font=theme.FONT_NHO_DAM
+        ).pack(side="right", padx=(0, 6))
 
         tk.Frame(self.drawer_hoat_dong, bg="#e2e8f0", height=1).pack(fill="x")
 

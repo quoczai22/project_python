@@ -6,7 +6,7 @@ from tkinter import ttk, messagebox, simpledialog, filedialog
 from config import SO_VIEC_API_TOI_DA
 from exceptions import KanbanException
 from services.nhap_api import lay_todos_tu_api, nhap_todos_da_chon
-from services.thong_ke import xuat_bao_cao_file
+from services.thong_ke import xuat_bao_cao_file, xuat_nhat_ky_file, xuat_tat_ca_du_an_file
 from ui.dialogs.api_preview_dialog import ApiPreviewDialog
 
 
@@ -92,6 +92,41 @@ def xuat_bao_cao_popup(parent, ql, du_an):
         messagebox.showinfo("Thành công", f"Đã xuất báo cáo ra file:\n{duong_dan}", parent=parent)
     except Exception as e:
         messagebox.showerror("Lỗi", f"Không thể xuất báo cáo: {e}", parent=parent)
+
+
+def xuat_nhat_ky_popup(parent, ql):
+    """Hộp thoại chọn nơi lưu và xuất nhật ký hoạt động ra .csv hoặc .txt."""
+    ds_nk = ql.lay_nhat_ky()
+    duong_dan = filedialog.asksaveasfilename(
+        parent=parent, title="Xuất nhật ký hoạt động", initialfile="NhatKy_Kanban.csv",
+        defaultextension=".csv", filetypes=[("CSV File (*.csv)", "*.csv"), ("Text File (*.txt)", "*.txt"), ("All Files (*.*)", "*.*")]
+    )
+    if not duong_dan:
+        return
+    try:
+        xuat_nhat_ky_file(ds_nk, duong_dan)
+        messagebox.showinfo("Thành công", f"Đã xuất {len(ds_nk)} bản ghi nhật ký ra:\n{duong_dan}", parent=parent)
+    except Exception as e:
+        messagebox.showerror("Lỗi", f"Không thể xuất nhật ký: {e}", parent=parent)
+
+
+def xuat_tat_ca_du_an_popup(parent, ql):
+    """Hộp thoại xuất tất cả dự án người dùng có quyền xem ra .csv hoặc .txt."""
+    ds_da = [da for da in ql.lay_danh_sach_du_an() if ql.kiem_tra_quyen_du_an(da)]
+    if not ds_da:
+        messagebox.showinfo("Chưa có dự án", "Không có dự án nào để xuất.", parent=parent)
+        return
+    duong_dan = filedialog.asksaveasfilename(
+        parent=parent, title="Xuất tổng hợp tất cả dự án", initialfile="TatCaDuAn_Kanban.csv",
+        defaultextension=".csv", filetypes=[("CSV File (*.csv)", "*.csv"), ("Text File (*.txt)", "*.txt"), ("All Files (*.*)", "*.*")]
+    )
+    if not duong_dan:
+        return
+    try:
+        xuat_tat_ca_du_an_file(ds_da, duong_dan)
+        messagebox.showinfo("Thành công", f"Đã xuất {len(ds_da)} dự án ra:\n{duong_dan}", parent=parent)
+    except Exception as e:
+        messagebox.showerror("Lỗi", f"Không thể xuất tổng hợp dự án: {e}", parent=parent)
 
 
 def yeu_cau_mo_lai_popup(parent, ql, du_an, cv):

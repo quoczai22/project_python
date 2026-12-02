@@ -22,6 +22,7 @@ class AppMenuBar(tk.Menu):
             ("Hệ thống", [
                 ("Thông tin cá nhân...", self.cb.get("thong_tin_ca_nhan")),
                 ("Yêu cầu sửa thông tin...", self.cb.get("duyet_sua_thong_tin")),
+                ("Xuất nhật ký hoạt động (CSV/TXT)...", self.cb.get("xuat_nhat_ky")),
                 ("Đổi mật khẩu...", self.cb.get("doi_mat_khau")),
                 ("Đăng xuất", self.cb.get("dang_xuat")),
                 None,
@@ -31,6 +32,7 @@ class AppMenuBar(tk.Menu):
                 ("Tạo dự án mới", self.cb.get("tao_du_an")),
                 ("Quản lý thành viên", self.cb.get("quan_ly_thanh_vien")),
                 ("Xuất báo cáo tiến độ ra file...", self.cb.get("xuat_bao_cao")),
+                ("Xuất tất cả dự án (CSV/TXT)...", self.cb.get("xuat_tat_ca_du_an")),
                 ("Dự án đã lưu trữ...", self.cb.get("du_an_luu_tru")),
                 None,
                 ("Lưu trữ dự án hiện tại", self.cb.get("luu_tru_du_an")),

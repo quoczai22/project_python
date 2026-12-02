@@ -15,7 +15,10 @@ from ui.components.task_order import chen_cong_viec
 from ui.views.board_view import BoardView
 from ui.dialogs.task_dialog import TaskDialog
 from ui.dialogs.thong_tin_ca_nhan_dialog import ThongTinCaNhanDialog, DuyetSuaThongTinDialog
-from ui.dialogs.quy_trinh_dialog import danh_dau_chua_hoan_thanh_popup, nhap_tu_api_popup
+from ui.dialogs.quy_trinh_dialog import (
+    danh_dau_chua_hoan_thanh_popup, nhap_tu_api_popup,
+    xuat_nhat_ky_popup, xuat_tat_ca_du_an_popup
+)
 from ui.main_window_hanh_dong import HanhDongMainWindowMixin
 
 class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
@@ -54,9 +57,12 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         self.menubar = AppMenuBar(self, {
             "thong_tin_ca_nhan": lambda: ThongTinCaNhanDialog(self, self.ql, khi_xong=self.ve_lai),
             "duyet_sua_thong_tin": lambda: DuyetSuaThongTinDialog(self, self.ql, khi_xong=self.ve_lai),
+            "xuat_nhat_ky": lambda: xuat_nhat_ky_popup(self, self.ql),
             "doi_mat_khau": self.doi_mat_khau, "dang_xuat": self.dang_xuat, "thoat": self.destroy,
             "tao_du_an": self.tao_du_an, "quan_ly_thanh_vien": self.quan_ly_thanh_vien,
-            "xuat_bao_cao": self.xuat_bao_cao, "xoa_du_an": self.xoa_du_an_hien_tai,
+            "xuat_bao_cao": self.xuat_bao_cao,
+            "xuat_tat_ca_du_an": lambda: xuat_tat_ca_du_an_popup(self, self.ql),
+            "xoa_du_an": self.xoa_du_an_hien_tai,
             "them_cong_viec": self.them_cong_viec, "tim_toan_bo": self.mo_tim_kiem_toan_bo,
             "nhap_tu_api": self.nhap_tu_api, "mo_thong_ke": self.mo_thong_ke,
             "quy_trinh": self.mo_quy_trinh,
@@ -123,7 +129,7 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             self.khung_phai, khi_chon_task=self.chon_the, khi_mo_task=self.mo_the,
             khi_menu_task=self.hien_menu, khi_keo_task=self.khi_keo, khi_tha_task=self.khi_tha,
             khi_them_nhanh=self.them_cong_viec_tai_cot, khi_chuyen_nhanh=self.chuyen_nhanh_tiep_theo,
-            khi_dong_hoat_dong=None
+            khi_dong_hoat_dong=None, khi_xuat_nhat_ky=lambda: xuat_nhat_ky_popup(self, self.ql)
         )
         self.board_view.pack(fill="both", expand=True)
 

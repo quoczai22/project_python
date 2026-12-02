@@ -96,7 +96,7 @@ def xuat_bao_cao_file(du_an, duong_dan_file: str, ql=None) -> str:
         ngay_xuat = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         lines = [
             "=" * 60,
-            f"          BÁO CÁO TIẾN ĐỘ DỰ ÁN KANBAN",
+            "          BÁO CÁO TIẾN ĐỘ DỰ ÁN KANBAN",
             "=" * 60,
             f"Dự án       : {du_an.ma_du_an} - {du_an.ten_du_an}",
             f"Thời gian   : {ngay_xuat}",
@@ -141,4 +141,91 @@ def xuat_bao_cao_file(du_an, duong_dan_file: str, ql=None) -> str:
         with open(duong_dan_file, mode="w", encoding="utf-8") as f:
             f.write("\n".join(lines))
 
+    return duong_dan_file
+
+
+def xuat_nhat_ky_file(ds_nhat_ky, duong_dan_file: str) -> str:
+    """Xuất danh sách nhật ký hoạt động ra file CSV (.csv) hoặc văn bản (.txt)."""
+    duoi = duong_dan_file.lower()
+    if duoi.endswith(".csv"):
+        import csv
+        with open(duong_dan_file, mode="w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.writer(f)
+            writer.writerow(["Thời gian", "Người thực hiện", "Hành động", "Mã dự án",
+                             "Mã công việc", "Trạng thái cũ", "Trạng thái mới", "Chi tiết"])
+            for nk in ds_nhat_ky:
+                chi_tiet = nk.get("chi_tiet") or nk.get("thanh_vien") or ""
+                hanh_dong = nk.get("hanh_dong") or ("chuyen_trang_thai" if nk.get("trang_thai_moi") else "")
+                writer.writerow([
+                    str(nk.get("thoi_gian", ""))[:19].replace("T", " "),
+                    nk.get("ten_dang_nhap", ""),
+                    hanh_dong,
+                    nk.get("ma_du_an", ""),
+                    nk.get("ma_cong_viec", ""),
+                    nk.get("trang_thai_cu", ""),
+                    nk.get("trang_thai_moi", ""),
+                    chi_tiet,
+                ])
+    else:
+        lines = [
+            "=" * 72,
+            "                 NHẬT KÝ HOẠT ĐỘNG HỆ THỐNG KANBAN",
+            "=" * 72,
+            f"Thời gian xuất : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"Tổng số bản ghi: {len(ds_nhat_ky)}",
+            "-" * 72,
+        ]
+        for nk in ds_nhat_ky:
+            tg = str(nk.get("thoi_gian", ""))[:19].replace("T", " ")
+            user = nk.get("ten_dang_nhap", "")
+            hd = nk.get("hanh_dong") or ("chuyen_trang_thai" if nk.get("trang_thai_moi") else "hoat_dong")
+            ma_da = nk.get("ma_du_an", "")
+            ma_cv = nk.get("ma_cong_viec", "")
+            tt = f"{nk.get('trang_thai_cu', '')} -> {nk.get('trang_thai_moi', '')}" if nk.get("trang_thai_moi") else ""
+            ct = nk.get("chi_tiet") or nk.get("thanh_vien") or ""
+            mo_ta = " | ".join(p for p in (ma_da, ma_cv, tt, ct) if p)
+            lines.append(f"[{tg}] {user:<12} | {hd:<22} | {mo_ta}")
+        lines.append("=" * 72)
+        with open(duong_dan_file, mode="w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+    return duong_dan_file
+
+
+def xuat_tat_ca_du_an_file(ds_du_an, duong_dan_file: str) -> str:
+    """Xuất tổng hợp tất cả các dự án và công việc ra file CSV (.csv) hoặc văn bản (.txt)."""
+    duoi = duong_dan_file.lower()
+    if duoi.endswith(".csv"):
+        import csv
+        with open(duong_dan_file, mode="w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.writer(f)
+            writer.writerow(["Mã dự án", "Tên dự án", "Mã CV", "Tiêu đề", "Trạng thái",
+                             "Ưu tiên", "Phụ trách", "Bắt đầu", "Kết thúc", "Cảnh báo"])
+            for da in ds_du_an:
+                for cv in da.cong_viec:
+                    writer.writerow([
+                        da.ma_du_an, da.ten_du_an, cv.ma_cong_viec, cv.tieu_de,
+                        cv.trang_thai, cv.muc_uu_tien, cv.nguoi_phu_trach,
+                        cv.ngay_bat_dau, cv.ngay_ket_thuc, cv.canh_bao()
+                    ])
+    else:
+        lines = [
+            "=" * 72,
+            "             BÁO CÁO TỔNG HỢP TẤT CẢ DỰ ÁN KANBAN",
+            "=" * 72,
+            f"Thời gian xuất : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"Tổng số dự án  : {len(ds_du_an)}",
+        ]
+        for da in ds_du_an:
+            tk = thong_ke_du_an(da)
+            lines.extend([
+                "-" * 72,
+                f"[DỰ ÁN] {da.ma_du_an} — {da.ten_du_an} | Tổng: {tk['tong']} | HT: {tk['hoan_thanh']} ({tk['ty_le_hoan_thanh']}%) | Quá hạn: {tk['qua_han']}",
+            ])
+            for cv in da.cong_viec:
+                lines.append(
+                    f"  • {cv.ma_cong_viec:<8} | {cv.trang_thai:<15} | {cv.muc_uu_tien:<10} | {cv.nguoi_phu_trach:<12} | {cv.ngay_ket_thuc} | {cv.tieu_de}"
+                )
+        lines.append("=" * 72)
+        with open(duong_dan_file, mode="w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
     return duong_dan_file
