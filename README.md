@@ -63,6 +63,9 @@ Hoặc đặt biến môi trường `KANBAN_CHAT_URL=ws://192.168.1.10:8765`. Kh
 `● Trực tuyến` khi đã kết nối. Không truyền `--chat` thì ứng dụng chạy ngoại tuyến như trước.
 Nếu Windows Firewall hỏi, hãy cho phép Python nhận kết nối trong mạng riêng (Private).
 
+Với bản `KanbanApp.exe` không cần Python: bấm nút **Chat → Bật máy chủ chat**, server chạy nền cùng ứng dụng
+(log ở `data/chat_server.log`); hộp thoại hiện các IP LAN để máy khác nhập. Nút **Tắt máy chủ chat** dừng server.
+
 Giao thức: mỗi công việc là một "phòng" `DA-xxx/CV-xxx`; tin nhắn là JSON (`vao_phong`, `binh_luan`,
 `xoa_binh_luan`, `lich_su`, `loi`), xem `services/chat_protocol.py`. Server giữ 50 bình luận gần nhất
 mỗi phòng và nối thêm mọi sự kiện vào `data/chat_log.jsonl`. Server tin tên người gửi do máy khách
@@ -71,10 +74,12 @@ khai báo, nên chỉ dùng trong mạng LAN tin cậy để demo.
 ### 5. Tài khoản dùng thử (Mặc định)
 Hệ thống cung cấp sẵn các tài khoản mẫu (mật khẩu mặc định: `123456`):
 - `admin` (Quản trị viên hệ thống)
+- `huy` (Trưởng nhóm – Leader nhóm `quoc`, `khoa`, `phu` ở dự án DA-001)
 - `quoc` (Thành viên)
-- `huy` (Thành viên)
 - `khoa` (Thành viên)
 - `phu` (Thành viên)
+- `demo_an`, `demo_binh`, `demo_chi`, `demo_dung`, `demo_linh`, `demo_mai` (Thành viên, cùng mật khẩu `123456`)
+- `demo_1` … `demo_10` (Thành viên, lấy từ nút "Tạo tài khoản demo"; mật khẩu ngẫu nhiên, **không** phải `123456`)
 
 ---
 

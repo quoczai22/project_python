@@ -14,11 +14,14 @@ Tài khoản mẫu khi chưa có file dữ liệu: `admin / 123456` và `khoa / 
 
 - Dự án, cột Kanban, công việc thường/khẩn, bình luận, tìm kiếm/lọc và kéo thả.
 - Admin quản lý tài khoản, cấp hoặc thu hồi Leader, khóa tài khoản, phân thành viên vào nhóm. Mỗi dự án có thể có nhiều Leader; mỗi thành viên thuộc tối đa một nhóm.
-- Việc do thành viên tạo chờ Leader nhóm duyệt; việc do Leader tạo chờ Admin duyệt. Việc chờ duyệt không hiện trên bảng.
+- **Dự án có ngày bắt đầu và hạn kết thúc:** chọn khi tạo dự án (mặc định hôm nay và sau 30 ngày); Admin sửa ở menu **Dự án → Sửa thời gian dự án...**. Thanh tiêu đề hiện "Bắt đầu · Hạn kết thúc (còn N ngày)", màu cam khi còn ≤ 7 ngày, đỏ khi quá hạn. Hạn không được trước ngày bắt đầu; dữ liệu cũ thiếu trường thì ngày bắt đầu lấy theo ngày tạo, hạn để trống.
+- Duyệt khi tạo việc: Admin tạo, hoặc Leader tạo cho thành viên trong nhóm mình → **duyệt luôn**; Leader tự giao cho chính mình → chờ Admin duyệt; thành viên tạo → chờ Leader nhóm duyệt. Việc chờ duyệt không hiện trên bảng.
+- Cấp quyền Leader cho một người sẽ gỡ người đó khỏi nhóm của Leader khác trong cùng dự án.
 - Người phụ trách có thể xin mở lại việc hoàn thành hoặc gia hạn việc quá hạn. Người có quyền duyệt xác nhận yêu cầu; gia hạn tối đa ba lần.
-- Hủy công việc là xóa mềm: giữ dữ liệu, lý do và thời gian hủy; có màn hình khôi phục. Nhật ký JSONL nối thêm nằm cạnh `data/nhat_ky.json`.
+- **Một nơi duyệt duy nhất:** tab **Chờ duyệt** trên màn hình chính, chỉ có nút **Duyệt** / **Từ chối** (và **Gửi lại** cho việc bị từ chối). Mỗi dòng ghi đúng một yêu cầu đang chờ (tạo, gia hạn, mở lại hoặc hoàn thành) và nút tự xử lý theo yêu cầu đó; việc ở cột Kiểm tra mà đang xin gia hạn hiện "Chờ duyệt gia hạn".
+- Hủy công việc là xóa mềm: giữ dữ liệu, lý do và thời gian hủy; khôi phục ở tab **Đã hủy**. Nhật ký JSONL nối thêm nằm cạnh `data/nhat_ky.json`.
 - Gỡ thành viên bị chặn nếu còn việc chưa hoàn thành; việc hoàn thành giữ tên người phụ trách đã rời dự án.
-- Thống kê, báo cáo TXT/CSV; nhập công việc mẫu từ DummyJSON Todos. API bổ sung: ngày lễ Việt Nam của Tallyfy để tính hạn làm việc, câu động viên DummyJSON, tài khoản demo JSONPlaceholder.
+- Thống kê, báo cáo TXT/CSV; nhập công việc mẫu từ DummyJSON Todos. API bổ sung: ngày lễ Việt Nam của Tallyfy để tính hạn làm việc, câu động viên DummyJSON, tài khoản demo JSONPlaceholder (nút "Tạo tài khoản demo" trong Quản lý thành viên: tạo tài khoản `demo_N` còn thiếu kèm mật khẩu ngẫu nhiên và thêm cả tài khoản demo đã có cùng email vào dự án; bỏ qua tài khoản trùng tên khác email hoặc bị khóa).
 
 ### Mở rộng kiểu Trello
 

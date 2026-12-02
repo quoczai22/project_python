@@ -76,9 +76,34 @@ Các ca kiểm thử API đều giả lập phản hồi mạng bằng `unittest
 | DG02 | Bản exe | Người dùng đã sửa file cấu hình | Không ghi đè; chỉ chép file còn thiếu | Đúng | PASS |
 | DG03 | Bản exe | Chạy bằng `python main.py` | Bỏ qua bước chép | Đúng | PASS |
 
+## 3. Thay đổi ngày 02/12/2026 – thời gian dự án, giao diện duyệt, tài khoản demo, luật Leader
+
+**Phạm vi:** `models/DuAn.py`, `services/DuAnService.py`, `services/QuanLyKaban.py`, `services/CongViecService.py`, `services/api_mo_rong.py`, `ui/components/workflow_tabs.py`, `ui/components/topbar.py`. Test nằm trong `tests/test_thoi_gian_du_an.py`, `tests/test_tab_cho_duyet.py`, `tests/test_api_mo_rong.py`, `tests/test_quy_trinh.py`.
+
+| ID | Nhóm | Đầu vào / thao tác | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
+|---|---|---|---|---|---|
+| TG01 | Thời gian dự án | Dự án tạo không truyền ngày; JSON cũ không có `NgayBatDau`, `HanKetThuc` | Ngày bắt đầu = ngày tạo, hạn để trống, `so_ngay_con_lai()` là None; đọc được | Đúng | PASS |
+| TG02 | Thời gian dự án | Hạn trước ngày bắt đầu; ngày sai định dạng; `2026-02-30` | Báo lỗi dữ liệu, giá trị cũ giữ nguyên | Đúng | PASS |
+| TG03 | Thời gian dự án | Số ngày còn lại tại các ngày trước hạn, đúng hạn, quá hạn 2 ngày | 8 / 0 / -2 | Đúng | PASS |
+| TG04 | Thời gian dự án | Tạo dự án kèm ngày rồi nạp lại file; tạo với hạn sai | Giá trị còn sau khi nạp lại; hạn sai thì không thêm dự án | Đúng | PASS |
+| TG05 | Thời gian dự án | Admin sửa thời gian; thành viên sửa; dự án lưu trữ | Admin được và có nhật ký `sua_thoi_gian_du_an`; thành viên và dự án lưu trữ bị chặn | Đúng | PASS |
+| TG06 | Thời gian dự án | Lỗi ghi file khi sửa thời gian | Rollback, giữ giá trị cũ, báo lỗi lưu trữ | Đúng | PASS |
+| DY01 | Tab Chờ duyệt | Việc ở cột Kiểm tra đang xin gia hạn | Hiện "Chờ duyệt gia hạn", không hiện "Chờ duyệt hoàn thành" | Đúng | PASS |
+| DY02 | Tab Chờ duyệt | Thứ tự ưu tiên loại yêu cầu: tạo, bị từ chối, gia hạn, mở lại, hoàn thành; việc đã hủy | Mỗi việc đúng một loại; việc đã hủy và việc không chờ gì thì không hiện | Đúng | PASS |
+| DY03 | Tab Chờ duyệt | Bấm Duyệt / Từ chối với việc đang xin gia hạn | Chỉ duyệt hoặc từ chối gia hạn; việc vẫn ở Kiểm tra | Đúng | PASS |
+| DY04 | Tab Chờ duyệt | Bấm Duyệt với việc chờ hoàn thành, không xin gì khác | Chuyển sang Hoàn thành | Đúng | PASS |
+| TD01 | Tài khoản demo | API JSONPlaceholder lỗi mạng, dữ liệu sai dạng, thiếu `name`/`email` | Trả lỗi hoặc danh sách rỗng, không crash | Đúng | PASS |
+| TD02 | Tài khoản demo | Danh sách có tài khoản có sẵn cùng email, trùng tên khác email, đã ở dự án, chưa có | Thêm vào dự án / bỏ qua / bỏ qua / tạo mới kèm mật khẩu và thêm vào dự án | Đúng | PASS |
+| TD03 | Tài khoản demo | Chạy lại lần hai | Không tạo trùng, không thêm lại | Đúng | PASS |
+| LD01 | Duyệt khi tạo việc | Leader tạo việc cho thành viên trong nhóm mình | Duyệt luôn; thành viên chuyển "Đang làm" được ngay | Đúng | PASS |
+| LD02 | Duyệt khi tạo việc | Leader tự giao cho mình; thành viên tạo việc | Vẫn chờ duyệt (Admin duyệt việc của Leader, Leader duyệt việc của thành viên) | Đúng | PASS |
+| LD03 | Cấp Leader | Cấp Leader cho người đang ở nhóm của Leader khác; lỗi ghi file khi cấp | Người đó bị gỡ khỏi nhóm cũ, Leader cũ không còn duyệt được việc của họ; lỗi ghi thì rollback nhóm | Đúng | PASS |
+
+> Giao diện (bố cục thanh tiêu đề, tab Chờ duyệt) đã được chạy thử bằng Tk thật và chụp màn hình ở 1280 px và 1024 px, nhưng chưa có bộ test tự động cho bố cục.
+
 ## Kết quả chạy tự động
 
-- Lần ghi nhận gần nhất (01/12/2026, nhánh `main` commit `54a1238`): **203 test – PASS 203 – FAIL 0**.
+- Lần ghi nhận gần nhất (02/12/2026, nhánh `main` commit `dbeafd8`): **231 test – PASS 231 – FAIL 0**.
 - Lệnh: `python -m unittest discover tests` (CI GitHub Actions chạy đúng lệnh này trước khi build exe).
 - Thời gian chạy: khoảng 20–80 giây tùy máy (test chat dùng WebSocket và test thông báo ghi file chiếm phần lớn).
 - Xem tên và kết quả từng ca: `python -m unittest discover tests -v`.
