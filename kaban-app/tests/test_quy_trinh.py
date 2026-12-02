@@ -513,5 +513,22 @@ class TestQuyTrinh(unittest.TestCase):
         self.assertNotIn("worker", self.da.nhom)
 
 
+    def test_leader_tao_viec_cho_nhom_minh_duoc_duyet_luon(self):
+        self.ql.dang_nhap("lead", "123456")
+        cv = self.tao("CV-060", nguoi="worker")
+        self.assertEqual(cv.trang_thai_duyet, "da_duyet")
+        self.ql.dang_nhap("worker", "123456")
+        self.ql.chuyen_trang_thai(self.da, cv.ma_cong_viec, "Đang làm")   # việc đã duyệt thì làm được ngay
+        self.assertEqual(cv.trang_thai, "Đang làm")
+
+    def test_leader_tu_giao_cho_minh_va_thanh_vien_tao_van_cho_duyet(self):
+        self.ql.dang_nhap("lead", "123456")
+        cv_lead = self.tao("CV-061", nguoi="lead")
+        self.assertEqual(cv_lead.trang_thai_duyet, "cho_duyet")
+        self.ql.dang_nhap("worker", "123456")
+        cv_worker = self.tao("CV-062", nguoi="worker")
+        self.assertEqual(cv_worker.trang_thai_duyet, "cho_duyet")
+
+
 if __name__ == "__main__":
     unittest.main()
