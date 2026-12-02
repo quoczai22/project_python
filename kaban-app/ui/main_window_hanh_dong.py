@@ -26,6 +26,9 @@ from ui.dialogs.mo_rong_dialog import (
 class HanhDongMainWindowMixin:
     # ==================== HỘP THOẠI CHUNG & QUY TRÌNH ====================
     def mo_chat(self):
+        if hasattr(self.ql, "lan_client"):
+            messagebox.showinfo("Bình luận LAN", "Bình luận nằm trong từng thẻ công việc và đồng bộ qua máy chủ LAN.", parent=self)
+            return
         ChatDialog(self, self.ql, khi_xong=self._cap_nhat_nut_chat)
 
     def MoThongBao(self):
@@ -43,7 +46,7 @@ class HanhDongMainWindowMixin:
         self.topbar.DatSoThongBao(self.ql.DemThongBaoChuaDoc(), len(self.ql.LayViecSapToiHan()))
 
     def _cap_nhat_nut_chat(self):
-        self.topbar.dat_trang_thai_chat(getattr(self.ql, "chat", None) is not None)
+        self.topbar.dat_trang_thai_chat(getattr(self.ql, "chat", None) is not None or hasattr(self.ql, "lan_client"))
 
     def mo_tim_kiem_toan_bo(self):
         def mo_kq(da, cv):

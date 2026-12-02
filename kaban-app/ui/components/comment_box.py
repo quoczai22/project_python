@@ -35,6 +35,7 @@ class CommentBoxComponent(ctk.CTkFrame):
         self._phong = None
         self._hang_doi_tin = None
         self._id_after = None
+        self._lan_revision = getattr(getattr(ql, "lan_client", None), "snapshot_revision", None)
 
         self._dung_giao_dien()
         self._bat_dau_realtime()
@@ -157,7 +158,11 @@ class CommentBoxComponent(ctk.CTkFrame):
     # ==================== BÌNH LUẬN THỜI GIAN THỰC (WebSocket) ====================
     def _bat_dau_realtime(self):
         if self._chat is None:
-            self.lbl_ket_noi.configure(text="○ Ngoại tuyến", fg=theme.MAU_CHU_PHU)
+            if hasattr(self.ql, "lan_client"):
+                self.lbl_ket_noi.configure(text="● Đồng bộ LAN", fg=theme.MAU_HOAN_THANH)
+                self._id_after = self.after(500, self._doc_thay_doi_lan)
+            else:
+                self.lbl_ket_noi.configure(text="○ Ngoại tuyến", fg=theme.MAU_CHU_PHU)
             return
         nguoi = getattr(self.ql.nguoi_dung_hien_tai, "ten_dang_nhap", "")
         try:
@@ -169,6 +174,13 @@ class CommentBoxComponent(ctk.CTkFrame):
             return
         self._hang_doi_tin = self._chat.vao_phong(self._phong, nguoi)
         self._doc_tin()
+
+    def _doc_thay_doi_lan(self):
+        moi = self.ql.lan_client.snapshot_revision
+        if moi != self._lan_revision:
+            self._lan_revision = moi
+            self.nap_binh_luan()
+        self._id_after = self.after(500, self._doc_thay_doi_lan)
 
     def _phat(self, tin):
         if self._chat is not None and self._phong:

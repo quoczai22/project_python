@@ -1,5 +1,7 @@
 # Ứng dụng quản lý công việc Kanban
 
+Chế độ LAN cho toàn ứng dụng (server riêng, API và WebSocket): [DONG_BO_TOAN_UNG_DUNG.md](DONG_BO_TOAN_UNG_DUNG.md). Chạy desktop với `--lan http://IP-may-chu:8766`; chạy không có `--lan` để dùng dữ liệu cục bộ như trước.
+
 Ứng dụng desktop Python/CustomTkinter dùng JSON cục bộ. Chạy từ thư mục `kaban-app`:
 
 ```powershell
@@ -57,6 +59,6 @@ Tài khoản mẫu khi chưa có file dữ liệu: `admin / 123456` và `khoa / 
 
 ## Bản build Windows (.exe)
 
-GitHub Actions (`.github/workflows/build-exe.yml`) chạy kiểm tra tĩnh (`python tools/kiem_tra_tinh.py`: pyflakes + import thử mọi module), chạy toàn bộ test rồi build `KanbanApp.exe` bằng PyInstaller cho mỗi lần push/PR vào `main`. Gói exe **chỉ chứa file cấu hình** (`api_todos.json`, `chat_cau_hinh.json`), không chứa tài khoản, dự án, nhật ký hay thông báo. Khi chạy lần đầu, exe tạo thư mục `data/` cạnh file exe, chép các file cấu hình còn thiếu (không ghi đè file đã có) và tự tạo tài khoản mẫu `admin / 123456`, `khoa / 123456`.
+GitHub Actions (`.github/workflows/build-exe.yml`) chạy kiểm tra tĩnh (`python tools/kiem_tra_tinh.py`: pyflakes + import thử mọi module), chạy toàn bộ test rồi build `KanbanApp.exe` và `KanbanServer.exe` bằng PyInstaller cho mỗi lần push/PR vào `main`. Gói exe client **chỉ chứa file cấu hình** (`api_todos.json`, `chat_cau_hinh.json`), không chứa tài khoản, dự án, nhật ký hay thông báo. Ở chế độ cục bộ, lần chạy đầu tự tạo tài khoản mẫu `admin / 123456`, `khoa / 123456`. Ở chế độ `--lan`, tài khoản và dự án được đọc từ thư mục dữ liệu trên máy chủ; server cần tham số `--data-dir`.
 
 API cần kết nối Internet. Mọi luồng API có timeout và hiển thị lỗi khi nguồn không khả dụng; dữ liệu dự án vẫn dùng được ngoại tuyến.

@@ -78,26 +78,39 @@ jobs:
             --collect-all customtkinter `
             --collect-all tkcalendar `
             --collect-all babel `
+            --collect-all websockets `
             --add-data "assets;assets" `
             --add-data "build_data;data" `
             main.py
+          python -m PyInstaller --console --name "KanbanServer" --onefile --clean --noconfirm `
+            --collect-all websockets `
+            lan_server.py
           cd ..
 
       - name: Verify build output
         run: |
-          if (Test-Path "kaban-app/dist/KanbanApp.exe") {
-            $file = Get-Item "kaban-app/dist/KanbanApp.exe"
-            $sizeMB = [math]::Round($file.Length / 1MB, 2)
-            Write-Host "Build thanh cong: $($file.FullName) ($sizeMB MB)"
-          } else {
-            Write-Error "Khong tim thay file kaban-app/dist/KanbanApp.exe sau khi build!"
-            exit 1
+          foreach ($ten in @("KanbanApp.exe", "KanbanServer.exe")) {
+            if (Test-Path "kaban-app/dist/$ten") {
+              $file = Get-Item "kaban-app/dist/$ten"
+              $sizeMB = [math]::Round($file.Length / 1MB, 2)
+              Write-Host "Build thanh cong: $($file.FullName) ($sizeMB MB)"
+            } else {
+              Write-Error "Khong tim thay file kaban-app/dist/$ten sau khi build!"
+              exit 1
+            }
           }
 
       - name: Prepare Release Package
         run: |
           New-Item -ItemType Directory -Path "dist_package" -Force
           Copy-Item "kaban-app/dist/KanbanApp.exe" -Destination "dist_package/KanbanApp.exe"
+          Copy-Item "kaban-app/dist/KanbanServer.exe" -Destination "dist_package/KanbanServer.exe"
+          Copy-Item "kaban-app/start_lan_server.bat" -Destination "dist_package/start_lan_server.bat"
+          Copy-Item "kaban-app/start_lan_client.bat" -Destination "dist_package/start_lan_client.bat"
+          Copy-Item "kaban-app/DONG_BO_TOAN_UNG_DUNG.md" -Destination "dist_package/DONG_BO_TOAN_UNG_DUNG.md"
+          cd kaban-app
+          python tools/tao_du_lieu_demo_lan.py "../dist_package/server_data_demo"
+          cd ..
           if (Test-Path "deliverables/KanbanApp_Windows/KanbanApp/HUONG_DAN_CHAY.txt") {
             Copy-Item "deliverables/KanbanApp_Windows/KanbanApp/HUONG_DAN_CHAY.txt" -Destination "dist_package/HUONG_DAN_CHAY.txt"
           }
@@ -108,6 +121,12 @@ jobs:
         with:
           name: KanbanApp-EXE
           path: kaban-app/dist/KanbanApp.exe
+
+      - name: Upload LAN Server EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: KanbanServer-EXE
+          path: kaban-app/dist/KanbanServer.exe
           if-no-files-found: error
           retention-days: 14
 
@@ -125,6 +144,7 @@ jobs:
         with:
           files: |
             kaban-app/dist/KanbanApp.exe
+            kaban-app/dist/KanbanServer.exe
             KanbanApp_Windows_x64.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
