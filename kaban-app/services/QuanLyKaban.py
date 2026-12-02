@@ -392,6 +392,24 @@ class QuanLyKanban:
     def loc_theo_muc_uu_tien(self, du_an: DuAn, muc_uu_tien: str):
         return self.cong_viec_service.loc_theo_muc_uu_tien(du_an, muc_uu_tien)
 
+    def LuuThuTuCongViec(self, du_an: DuAn, ma_theo_thu_tu: list):
+        """Lưu thứ tự thẻ sau kéo thả; server LAN không nhận nguyên đối tượng từ client."""
+        from exceptions import DuLieuKhongHopLeError
+        self.kiem_tra_quyen_du_an(du_an, bat_loi=True)
+        du_an.KiemTraChoPhepSua()
+        cu = list(du_an.danh_sach_cong_viec)
+        hien_co = {cv.ma_cong_viec: cv for cv in cu}
+        if (not isinstance(ma_theo_thu_tu, list) or len(ma_theo_thu_tu) != len(cu)
+                or set(ma_theo_thu_tu) != set(hien_co)):
+            raise DuLieuKhongHopLeError("Thứ tự công việc không khớp dữ liệu dự án")
+        du_an.danh_sach_cong_viec[:] = [hien_co[ma] for ma in ma_theo_thu_tu]
+        try:
+            self.du_an_service.luu_du_lieu()
+        except Exception:
+            du_an.danh_sach_cong_viec[:] = cu
+            raise
+        return True
+
     # ==================== MỞ RỘNG KIỂU TRELLO (ĐỢT 1) ====================
     def ThemMucChecklist(self, duAn: DuAn, maCongViec: str, noiDung: str):
         return self.mo_rong.ThemMucChecklist(duAn, maCongViec, noiDung)

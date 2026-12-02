@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 import tkinter as tk
+from urllib.parse import urlsplit
 
 from config import TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC, THU_MUC_DATA
 from services.QuanLyKaban import QuanLyKanban
@@ -53,7 +54,7 @@ def chay_giao_dien(ql: QuanLyKanban):
         MainWindow(goc, ql, khi_dang_xuat=mo_dang_nhap)
 
     # Nếu truyền cờ --admin hoặc --direct thì tự động đăng nhập admin
-    if "--admin" in sys.argv or "--direct" in sys.argv:
+    if ("--admin" in sys.argv or "--direct" in sys.argv) and not hasattr(ql, "lan_client"):
         try:
             nd = ql.dang_nhap("admin", "123456")
             mo_cua_so_chinh(nd)
@@ -102,6 +103,27 @@ def lay_dia_chi_chat(argv=None):
     return os.environ.get("KANBAN_CHAT_URL") or None
 
 
+def lay_dia_chi_lan(argv=None):
+    argv = sys.argv if argv is None else argv
+    if "--lan" in argv:
+        i = argv.index("--lan")
+        if i + 1 < len(argv) and not argv[i + 1].startswith("--"):
+            return argv[i + 1]
+        raise ValueError("Cần địa chỉ sau --lan, ví dụ: --lan http://192.168.1.10:8766")
+    return os.environ.get("KANBAN_LAN_URL") or None
+
+
+def lay_dia_chi_lan_ws(url, argv=None):
+    argv = sys.argv if argv is None else argv
+    if "--lan-ws" in argv:
+        i = argv.index("--lan-ws")
+        if i + 1 < len(argv) and not argv[i + 1].startswith("--"):
+            return argv[i + 1]
+        raise ValueError("Cần địa chỉ sau --lan-ws")
+    parsed = urlsplit(url)
+    return f"{'wss' if parsed.scheme == 'https' else 'ws'}://{parsed.hostname}:{(parsed.port or 8766) + 1}"
+
+
 def ket_noi_chat(ql: QuanLyKanban, url):
     """Gắn ChatClient vào ql nếu có địa chỉ server; lỗi thì chạy ngoại tuyến như cũ."""
     if not url:
@@ -136,12 +158,20 @@ def main():
         return
     chuan_bi_du_lieu_khi_dong_goi()
     logger.info("Khởi động Ứng dụng Quản lý Kanban...")
-    ql = QuanLyKanban(TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC)
+    lan_url = lay_dia_chi_lan()
+    if lan_url:
+        from services.lan_remote import QuanLyKanbanLan
+        ql = QuanLyKanbanLan(lan_url, lay_dia_chi_lan_ws(lan_url))
+    else:
+        ql = QuanLyKanban(TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC)
 
+    if "--cli" in sys.argv and lan_url:
+        raise ValueError("Chế độ --cli chưa hỗ trợ --lan; hãy mở giao diện để đăng nhập")
     if "--cli" in sys.argv:
         chay_che_do_cli(ql)
     else:
-        ket_noi_chat(ql, lay_dia_chi_chat())
+        if not lan_url:
+            ket_noi_chat(ql, lay_dia_chi_chat())
         try:
             chay_giao_dien(ql)
         finally:

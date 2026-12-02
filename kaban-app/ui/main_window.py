@@ -1,5 +1,6 @@
 """MainWindow: Cửa sổ chính của ứng dụng Kanban điều phối Sidebar, Topbar và BoardView."""
 import tkinter as tk
+import queue
 from tkinter import ttk, messagebox, simpledialog
 import customtkinter as ctk
 from models.CongViec.CongViecBase import TRANG_THAI_DANG_XU_LY
@@ -45,7 +46,28 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
 
         self._khoi_tao_bien_trang_thai(); self._dung_thanh_menu(); self._dung_bo_cuc_chinh()
         self._tao_menu_chuot_phai(); self._dang_ky_phim_tat(); self._nap_du_an()
+        self._lan_after = None
+        if hasattr(self.ql, "bat_dau_realtime"):
+            self.ql.bat_dau_realtime()
+            self._doc_su_kien_lan()
         self.protocol("WM_DELETE_WINDOW", self._khi_dong_cua_so)
+
+    def _doc_su_kien_lan(self):
+        co_thay_doi = False
+        try:
+            while True:
+                self.ql.hang_doi_su_kien.get_nowait()
+                co_thay_doi = True
+        except queue.Empty:
+            pass
+        if co_thay_doi:
+            ma_dang_xem = self.du_an.ma_du_an if self.du_an else None
+            try:
+                self.ql.tai_lai_tu_server()
+                self._nap_du_an(chon_ma=ma_dang_xem)
+            except KanbanException as loi:
+                self.lbl_trang_thai.configure(text=f"Mất kết nối LAN: {loi.thong_diep}")
+        self._lan_after = self.after(300, self._doc_su_kien_lan)
 
     def _khoi_tao_bien_trang_thai(self):
         """Khởi tạo các biến theo dõi để liên kết component và tương thích ngược."""
@@ -392,7 +414,8 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         self.ve_lai()
 
     def _chen_cv_vi_tri(self, cv, cot, vi_tri, cung_cot=False):
-        chen_cong_viec(self.du_an, cv, cot, vi_tri, self.ql.du_an_service.luu_du_lieu, cung_cot)
+        luu = (lambda: self.ql.luu_thu_tu_cong_viec(self.du_an)) if hasattr(self.ql, "lan_client") else self.ql.du_an_service.luu_du_lieu
+        chen_cong_viec(self.du_an, cv, cot, vi_tri, luu, cung_cot)
 
     def _sap_xep_trong_cot(self, cv, cot, vi_tri):
         try: self._chen_cv_vi_tri(cv, cot, vi_tri, cung_cot=True)
@@ -442,6 +465,7 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             if self.cv_dang_chon: self.hien_menu(self.cv_dang_chon, event)
 
     def dang_xuat(self):
+        self.ql.dang_xuat()
         self.destroy()
         if self.khi_dang_xuat_cb:
             self.khi_dang_xuat_cb()
@@ -450,3 +474,14 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         self.destroy()
         if self.goc and self.goc.winfo_exists():
             self.goc.destroy()
+
+    def destroy(self):
+        if getattr(self, "_lan_after", None) is not None:
+            try:
+                self.after_cancel(self._lan_after)
+            except tk.TclError:
+                pass
+            self._lan_after = None
+        if hasattr(self.ql, "dung_realtime"):
+            self.ql.dung_realtime()
+        super().destroy()

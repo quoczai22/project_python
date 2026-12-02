@@ -22,6 +22,24 @@ class ChecklistBoxComponent(ctk.CTkFrame):
         self.baoLoiCb = bao_loi_cb
         self._DungGiaoDien()
         self.VeLai()
+        self._lan_revision = getattr(getattr(ql, "lan_client", None), "snapshot_revision", None)
+        self._lan_after = self.after(500, self._DocThayDoiLan) if self._lan_revision is not None else None
+
+    def _DocThayDoiLan(self):
+        moi = self.ql.lan_client.snapshot_revision
+        if moi != self._lan_revision:
+            self._lan_revision = moi
+            self.VeLai()
+        self._lan_after = self.after(500, self._DocThayDoiLan)
+
+    def destroy(self):
+        if self._lan_after is not None:
+            try:
+                self.after_cancel(self._lan_after)
+            except tk.TclError:
+                pass
+            self._lan_after = None
+        super().destroy()
 
     def _DungGiaoDien(self):
         dauMuc = tk.Frame(self, bg=theme.MAU_O_NHAP)
