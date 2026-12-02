@@ -61,79 +61,130 @@ class _BangQuyTrinhBase(tk.Frame):
             self.khi_xong()
 
 
+# Mỗi việc trong tab Chờ duyệt chỉ thuộc MỘT loại yêu cầu, theo thứ tự ưu tiên dưới đây.
+# Việc ở cột Kiểm tra mà đang xin gia hạn / mở lại thì đang chờ duyệt yêu cầu đó, không phải chờ duyệt hoàn thành.
+NHAN_LOAI_YEU_CAU = {
+    "tao": "Chờ duyệt tạo",
+    "tu_choi": "Bị từ chối",
+    "gia_han": "Chờ duyệt gia hạn",
+    "mo_lai": "Chờ duyệt mở lại",
+    "hoan_thanh": "Chờ duyệt hoàn thành",
+}
+
+
+def xac_dinh_loai_yeu_cau(cv):
+    """Trả về khóa loại yêu cầu đang chờ của công việc (xem NHAN_LOAI_YEU_CAU), hoặc None nếu không có."""
+    if cv.trang_thai == "Đã hủy":
+        return None
+    duyet = getattr(cv, "trang_thai_duyet", "da_duyet")
+    if duyet == "cho_duyet":
+        return "tao"
+    if duyet == "tu_choi":
+        return "tu_choi"
+    if cv.yeu_cau_gia_han:
+        return "gia_han"
+    if cv.yeu_cau_mo_lai:
+        return "mo_lai"
+    if cv.trang_thai == "Kiểm tra":
+        return "hoan_thanh"
+    return None
+
+
+def mo_ta_yeu_cau(cv, loai, ten_nguoi_map):
+    """Chuỗi chi tiết hiển thị cột 'Chi tiết / Lý do' cho loại yêu cầu đã xác định."""
+    ten = lambda u: ten_nguoi_map.get(u, u)
+    if loai == "tao":
+        return f"Tạo bởi {ten(cv.nguoi_tao)}"
+    if loai == "tu_choi":
+        return "Cần người tạo gửi lại"
+    if loai == "gia_han":
+        yc = cv.yeu_cau_gia_han
+        return f"Hạn hiện tại {cv.ngay_ket_thuc} -> {yc.get('han_moi', '')} ({ten(yc.get('nguoi', ''))}): {yc.get('ly_do', '')}"
+    if loai == "mo_lai":
+        yc = cv.yeu_cau_mo_lai
+        return f"Mở lại ({ten(yc.get('nguoi', ''))}): {yc.get('ly_do', '')}"
+    return "Đang ở cột Kiểm tra, chờ duyệt hoàn thành"
+
+
 class TabChoDuyetComponent(_BangQuyTrinhBase):
-    """Tab Chờ duyệt: hiển thị việc chờ duyệt/từ chối và yêu cầu mở lại, gia hạn."""
+    """Tab Chờ duyệt: một nút Duyệt và một nút Từ chối, tự xử lý theo loại yêu cầu của dòng đang chọn."""
 
     def __init__(self, master):
         cac_cot = (
             ("ma", "Mã", 75, "center"),
             ("tieu_de", "Tiêu đề", 220, "w"),
             ("nguoi", "Phụ trách", 135, "w"),
-            ("trang_thai", "Trạng thái", 100, "center"),
-            ("loai", "Loại duyệt", 120, "center"),
+            ("trang_thai", "Cột hiện tại", 100, "center"),
+            ("loai", "Đang chờ", 150, "center"),
             ("chi_tiet", "Chi tiết / Lý do", 280, "w"),
         )
         cac_nut = (
-            ("chinh", "Duyệt việc", lambda: self._thuc_thi(self.ql.duyet_cong_viec), 88),
-            ("nguy_hiem", "Từ chối việc", lambda: self._thuc_thi(lambda d, m: self.ql.duyet_cong_viec(d, m, False)), 96),
-            ("phu", "Gửi lại", lambda: self._thuc_thi(self.ql.gui_lai_cong_viec), 70),
-            ("chinh", "Duyệt HT", lambda: self._thuc_thi(self.ql.duyet_hoan_thanh), 88),
-            ("nguy_hiem", "Từ chối HT", self._tu_choi_hoan_thanh, 92),
-            ("chinh", "Duyệt mở lại", lambda: self._thuc_thi(self.ql.duyet_mo_lai), 102),
-            ("phu", "Từ chối mở lại", lambda: self._thuc_thi(lambda d, m: self.ql.duyet_mo_lai(d, m, False)), 108),
-            ("chinh", "Duyệt gia hạn", lambda: self._thuc_thi(self.ql.duyet_gia_han), 106),
-            ("phu", "Từ chối gia hạn", lambda: self._thuc_thi(lambda d, m: self.ql.duyet_gia_han(d, m, False)), 112),
+            ("chinh", "Duyệt", self._duyet, 88),
+            ("nguy_hiem", "Từ chối", self._tu_choi, 88),
+            ("phu", "Gửi lại", self._gui_lai, 80),
         )
+        self._loai_theo_ma = {}
         super().__init__(master, cac_cot, cac_nut)
 
-    def _tu_choi_hoan_thanh(self):
+    def _loai_dang_chon(self):
         chon = self.tree.selection()
-        if not chon:
-            messagebox.showinfo("Chưa chọn", "Hãy chọn một công việc trong danh sách.", parent=self.winfo_toplevel())
+        return self._loai_theo_ma.get(chon[0]) if chon else None
+
+    def _duyet(self):
+        loai = self._loai_dang_chon()
+        if loai == "tu_choi":
+            messagebox.showinfo("Bị từ chối", "Việc này đã bị từ chối. Người tạo cần sửa và bấm 'Gửi lại'.",
+                                parent=self.winfo_toplevel())
             return
-        ly_do = simpledialog.askstring("Từ chối hoàn thành", "Nhập lý do từ chối:", parent=self.winfo_toplevel())
-        if ly_do is None:
+        ham = {
+            "tao": self.ql.duyet_cong_viec if self.ql else None,
+            "gia_han": self.ql.duyet_gia_han if self.ql else None,
+            "mo_lai": self.ql.duyet_mo_lai if self.ql else None,
+            "hoan_thanh": self.ql.duyet_hoan_thanh if self.ql else None,
+        }.get(loai)
+        self._thuc_thi(ham or (lambda _d, _m: None))
+
+    def _tu_choi(self):
+        loai = self._loai_dang_chon()
+        if loai == "tu_choi":
+            messagebox.showinfo("Bị từ chối", "Việc này đã ở trạng thái bị từ chối.", parent=self.winfo_toplevel())
             return
-        self._thuc_thi(lambda d, m: self.ql.duyet_hoan_thanh(d, m, False, ly_do))
+        if loai == "hoan_thanh":
+            ly_do = simpledialog.askstring("Từ chối hoàn thành", "Nhập lý do từ chối:", parent=self.winfo_toplevel())
+            if ly_do is None:
+                return
+            self._thuc_thi(lambda d, m: self.ql.duyet_hoan_thanh(d, m, False, ly_do))
+            return
+        ham = {
+            "tao": lambda d, m: self.ql.duyet_cong_viec(d, m, False),
+            "gia_han": lambda d, m: self.ql.duyet_gia_han(d, m, False),
+            "mo_lai": lambda d, m: self.ql.duyet_mo_lai(d, m, False),
+        }.get(loai)
+        self._thuc_thi(ham or (lambda _d, _m: None))
+
+    def _gui_lai(self):
+        if self._loai_dang_chon() not in (None, "tu_choi"):
+            messagebox.showinfo("Gửi lại", "Chỉ gửi lại được việc đang bị từ chối.", parent=self.winfo_toplevel())
+            return
+        self._thuc_thi(self.ql.gui_lai_cong_viec if self.ql else (lambda _d, _m: None))
 
     def cap_nhat(self, ql, du_an, ten_nguoi_map, khi_xong):
         self.ql, self.du_an, self.khi_xong = ql, du_an, khi_xong
         self.tree.delete(*self.tree.get_children())
+        self._loai_theo_ma = {}
         if not du_an:
-            self.lbl_dem.configure(text="0 mục")
+            self.lbl_dem.configure(text="0 yêu cầu")
             return
-        dem = 0
         for cv in du_an.cong_viec:
-            if cv.trang_thai == "Đã hủy":
+            loai = xac_dinh_loai_yeu_cau(cv)
+            if loai is None:
                 continue
-            co_duyet = getattr(cv, "trang_thai_duyet", "da_duyet") in ("cho_duyet", "tu_choi")
-            cho_ht = cv.trang_thai == "Kiểm tra" and getattr(cv, "trang_thai_duyet", "da_duyet") == "da_duyet"
-            if not (co_duyet or cho_ht or cv.yeu_cau_mo_lai or cv.yeu_cau_gia_han):
-                continue
-            loai, chi_tiet = [], []
-            if cv.trang_thai_duyet == "cho_duyet":
-                loai.append("Chờ duyệt tạo")
-                chi_tiet.append(f"Tạo bởi {ten_nguoi_map.get(cv.nguoi_tao, cv.nguoi_tao)}")
-            elif cv.trang_thai_duyet == "tu_choi":
-                loai.append("Bị từ chối")
-                chi_tiet.append("Cần người tạo gửi lại")
-            if cho_ht:
-                loai.append("Chờ duyệt HT")
-                chi_tiet.append("Đang ở cột Kiểm tra, chờ duyệt hoàn thành")
-            if cv.yeu_cau_mo_lai:
-                yc = cv.yeu_cau_mo_lai
-                loai.append("Xin mở lại")
-                chi_tiet.append(f"Mở lại ({yc.get('nguoi', '')}): {yc.get('ly_do', '')}")
-            if cv.yeu_cau_gia_han:
-                yc = cv.yeu_cau_gia_han
-                loai.append("Xin gia hạn")
-                chi_tiet.append(f"Gia hạn -> {yc.get('han_moi', '')} ({yc.get('nguoi', '')}): {yc.get('ly_do', '')}")
+            self._loai_theo_ma[cv.ma_cong_viec] = loai
             ten_tv = ten_nguoi_map.get(cv.nguoi_phu_trach, cv.nguoi_phu_trach)
             self.tree.insert("", "end", iid=cv.ma_cong_viec,
                              values=(cv.ma_cong_viec, cv.tieu_de, ten_tv, cv.trang_thai,
-                                     ", ".join(loai), " | ".join(chi_tiet)))
-            dem += 1
-        self.lbl_dem.configure(text=f"{dem} yêu cầu")
+                                     NHAN_LOAI_YEU_CAU[loai], mo_ta_yeu_cau(cv, loai, ten_nguoi_map)))
+        self.lbl_dem.configure(text=f"{len(self._loai_theo_ma)} yêu cầu")
 
 
 class TabDaHuyComponent(_BangQuyTrinhBase):

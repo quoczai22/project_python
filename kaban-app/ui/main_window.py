@@ -69,7 +69,6 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             "nhap_tu_api": self.nhap_tu_api,
             "nhap_tu_backup": lambda: NhapBackupDialog(self, self.ql, self.du_an, khi_xong=self.ve_lai) if self.du_an else None,
             "mo_thong_ke": self.mo_thong_ke,
-            "quy_trinh": self.mo_quy_trinh,
             "sao_chep_the": self.SaoChepTheDangChon, "chuyen_the_du_an": self.ChuyenTheDangChon,
             "luu_tru_du_an": self.LuuTruDuAnHienTai, "du_an_luu_tru": self.MoDuAnLuuTru
         })
