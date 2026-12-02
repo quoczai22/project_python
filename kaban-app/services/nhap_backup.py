@@ -74,14 +74,14 @@ def nhap_cong_viec_tu_backup(ql, du_an, danh_sach_cv_dict: list, cap_ma_moi_neu_
 
     Trả về dict: ``{"them": int, "bo_qua_trung": int, "loi": int, "ma_da_them": list[str]}``.
     """
+    if du_an is None:
+        raise DuLieuKhongHopLeError("Chưa chọn dự án để nhập công việc")
     nd = ql.nguoi_dung_hien_tai
     if nd is None:
         raise KhongCoQuyenError("Bạn chưa đăng nhập vào hệ thống")
     la_leader = nd.vai_tro == "truong_nhom" and nd.ten_dang_nhap in du_an.nhom
     if nd.vai_tro != "quan_tri" and not la_leader:
         raise KhongCoQuyenError("Chỉ Quản trị viên hoặc Trưởng nhóm dự án mới được nhập công việc từ backup")
-    if du_an is None:
-        raise DuLieuKhongHopLeError("Chưa chọn dự án để nhập công việc")
 
     ma_hien_co = {cv.ma_cong_viec for cv in du_an.cong_viec}
     da_them = []
