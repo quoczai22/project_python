@@ -31,6 +31,7 @@ class AppMenuBar(tk.Menu):
             ("Dự án", [
                 ("Tạo dự án mới", self.cb.get("tao_du_an")),
                 ("Quản lý thành viên", self.cb.get("quan_ly_thanh_vien")),
+                ("Sửa thời gian dự án...", self.cb.get("sua_thoi_gian_du_an")),
                 ("Xuất báo cáo tiến độ ra file...", self.cb.get("xuat_bao_cao")),
                 ("Xuất tất cả dự án (CSV/TXT)...", self.cb.get("xuat_tat_ca_du_an")),
                 ("Dự án đã lưu trữ...", self.cb.get("du_an_luu_tru")),

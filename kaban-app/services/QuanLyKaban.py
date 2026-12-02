@@ -112,8 +112,21 @@ class QuanLyKanban:
     def lay_danh_sach_du_an(self):
         return self.du_an_service.danh_sach_du_an
 
-    def tao_du_an(self, ma_du_an: str, ten_du_an: str, danh_sach_cot=None):
-        return self.du_an_service.tao_du_an(ma_du_an, ten_du_an, danh_sach_cot)
+    def tao_du_an(self, ma_du_an: str, ten_du_an: str, danh_sach_cot=None,
+                  ngay_bat_dau=None, han_ket_thuc=None):
+        return self.du_an_service.tao_du_an(ma_du_an, ten_du_an, danh_sach_cot, ngay_bat_dau, han_ket_thuc)
+
+    def cap_nhat_thoi_gian_du_an(self, du_an: DuAn, ngay_bat_dau, han_ket_thuc=""):
+        """Quản trị viên đổi ngày bắt đầu / hạn kết thúc của dự án (dự án lưu trữ thì chỉ đọc)."""
+        from exceptions import KhongCoQuyenError
+        if self.nguoi_dung_hien_tai is None or self.nguoi_dung_hien_tai.vai_tro != "quan_tri":
+            raise KhongCoQuyenError("Chỉ Quản trị viên được sửa thời gian dự án")
+        du_an.KiemTraChoPhepSua()
+        self.du_an_service.cap_nhat_thoi_gian(du_an, ngay_bat_dau, han_ket_thuc)
+        self.bo_luu_tru.ghi_nhat_ky({"hanh_dong": "sua_thoi_gian_du_an", "ma_du_an": du_an.ma_du_an,
+                                     "ten_dang_nhap": self.nguoi_dung_hien_tai.ten_dang_nhap,
+                                     "ngay_bat_dau": du_an.ngay_bat_dau, "han_ket_thuc": du_an.han_ket_thuc})
+        return du_an
 
     def tim_du_an_theo_ma(self, ma_du_an: str):
         return self.du_an_service.tim_du_an_theo_ma(ma_du_an)

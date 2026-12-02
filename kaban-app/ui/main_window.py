@@ -61,6 +61,7 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             "xuat_nhat_ky": lambda: xuat_nhat_ky_popup(self, self.ql),
             "doi_mat_khau": self.doi_mat_khau, "dang_xuat": self.dang_xuat, "thoat": self.destroy,
             "tao_du_an": self.tao_du_an, "quan_ly_thanh_vien": self.quan_ly_thanh_vien,
+            "sua_thoi_gian_du_an": self.sua_thoi_gian_du_an,
             "xuat_bao_cao": self.xuat_bao_cao,
             "xuat_tat_ca_du_an": lambda: xuat_tat_ca_du_an_popup(self, self.ql),
             "xoa_du_an": self.xoa_du_an_hien_tai,
@@ -200,6 +201,7 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             self.du_an = None
             self.var_du_an.set("(Chưa có dự án)")
             self.topbar.cap_nhat_tieu_de("", "Chưa có dự án nào")
+            self.topbar.cap_nhat_thoi_gian(None)
             self.sidebar.cap_nhat_du_an([], None)
             self._cap_nhat_trang_thai_nut_du_an()
             self.ve_lai()
@@ -210,6 +212,7 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         self.var_du_an.set(f"{self.du_an.ma_du_an} - {self.du_an.ten_du_an}")
 
         self.topbar.cap_nhat_tieu_de(self.du_an.ma_du_an, self.du_an.ten_du_an)
+        self.topbar.cap_nhat_thoi_gian(self.du_an)
         self.sidebar.cap_nhat_du_an(self.ds_du_an, self.du_an.ma_du_an)
 
         # Cập nhật danh sách thành viên trong topbar

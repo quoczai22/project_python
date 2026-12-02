@@ -1,8 +1,10 @@
-"""TaoDuAnDialog: Hộp thoại tạo dự án mới dành cho Quản trị viên."""
+"""TaoDuAnDialog / SuaThoiGianDuAnDialog: tạo dự án mới và sửa thời gian dự án (Quản trị viên)."""
 import re
 import tkinter as tk
+from datetime import date, datetime, timedelta
 from tkinter import messagebox
 import customtkinter as ctk
+from tkcalendar import DateEntry
 
 from logger import logger
 from config import TRANG_THAI_HOP_LE
@@ -12,6 +14,47 @@ from exceptions import (
 )
 from ui.styles import theme
 from utils.helpers import can_giua
+
+
+SO_NGAY_HAN_MAC_DINH = 30
+
+
+class KhungThoiGianDuAn(tk.Frame):
+    """Hai ô chọn ngày (Ngày bắt đầu, Hạn kết thúc) dùng chung cho tạo và sửa dự án."""
+
+    def __init__(self, master, ngay_bat_dau=None, han_ket_thuc=None):
+        super().__init__(master, bg=theme.MAU_THE)
+        self.columnconfigure(0, weight=1, uniform="tg")
+        self.columnconfigure(1, weight=1, uniform="tg")
+        bat_dau = self._doc_ngay(ngay_bat_dau) or date.today()
+        han = self._doc_ngay(han_ket_thuc) or bat_dau + timedelta(days=SO_NGAY_HAN_MAC_DINH)
+        self.ent_bat_dau = self._tao_o(0, "Ngày bắt đầu *", bat_dau, padx=(0, 8))
+        self.ent_han = self._tao_o(1, "Hạn kết thúc *", han)
+
+    def _tao_o(self, cot, nhan, gia_tri, padx=(0, 0)):
+        khung = tk.Frame(self, bg=theme.MAU_THE)
+        khung.grid(row=0, column=cot, sticky="ew", padx=padx)
+        tk.Label(khung, text=nhan, bg=theme.MAU_THE, fg=theme.MAU_CHU_NHAN,
+                 font=theme.FONT_DAM, anchor="w").pack(fill="x", pady=(0, 4))
+        o = DateEntry(khung, date_pattern="yyyy-mm-dd", state="readonly", firstweekday="monday",
+                      font=theme.FONT_CHUAN, selectbackground=theme.MAU_CHINH)
+        o.set_date(gia_tri)
+        o.pack(fill="x", ipady=5)
+        return o
+
+    @staticmethod
+    def _doc_ngay(chuoi):
+        try:
+            return datetime.strptime(str(chuoi), "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            return None
+
+    def lay_gia_tri(self):
+        """Trả về (ngay_bat_dau, han_ket_thuc) dạng YYYY-MM-DD; ném DuLieuKhongHopLeError nếu hạn trước ngày bắt đầu."""
+        bat_dau, han = self.ent_bat_dau.get().strip(), self.ent_han.get().strip()
+        if han < bat_dau:   # cùng định dạng YYYY-MM-DD nên so chuỗi đúng thứ tự ngày
+            raise DuLieuKhongHopLeError("Hạn kết thúc dự án không được trước ngày bắt đầu.")
+        return bat_dau, han
 
 
 class TaoDuAnDialog(tk.Toplevel):
@@ -65,7 +108,10 @@ class TaoDuAnDialog(tk.Toplevel):
             fg=theme.MAU_CHU_NHAN, font=theme.FONT_DAM, anchor="w"
         ).pack(fill="x", pady=(0, 4))
         self.ent_ten = theme.tao_entry(khung, placeholder="Nhập tên dự án...", cao=38)
-        self.ent_ten.pack(fill="x", pady=(0, 8))
+        self.ent_ten.pack(fill="x", pady=(0, 10))
+
+        self.khung_thoi_gian = KhungThoiGianDuAn(khung)
+        self.khung_thoi_gian.pack(fill="x", pady=(0, 8))
 
         self.lbl_loi = tk.Label(
             khung, text="", bg=theme.MAU_THE, fg="#dc2626",
@@ -99,7 +145,7 @@ class TaoDuAnDialog(tk.Toplevel):
 
         self.ent_ten.bind("<Return>", lambda _e: self.luu())
         self.bind("<Escape>", lambda _e: self.destroy())
-        can_giua(self, 520, 460)
+        can_giua(self, 520, 540)
         self.ent_ten.focus_set()
         self.wait_visibility()
         self.grab_set()
@@ -133,7 +179,8 @@ class TaoDuAnDialog(tk.Toplevel):
             return
 
         try:
-            du_an = self.ql.tao_du_an(ma, ten)
+            ngay_bat_dau, han_ket_thuc = self.khung_thoi_gian.lay_gia_tri()
+            du_an = self.ql.tao_du_an(ma, ten, ngay_bat_dau=ngay_bat_dau, han_ket_thuc=han_ket_thuc)
         except DuLieuKhongHopLeError as loi:
             self._dat_loi(loi.thong_diep)
             return
@@ -157,3 +204,62 @@ class TaoDuAnDialog(tk.Toplevel):
         self.destroy()
         if self.khi_xong:
             self.khi_xong(du_an)
+
+
+class SuaThoiGianDuAnDialog(tk.Toplevel):
+    """Quản trị viên sửa ngày bắt đầu và hạn kết thúc của dự án hiện tại."""
+
+    def __init__(self, master, ql, du_an, khi_xong=None):
+        super().__init__(master)
+        self.ql, self.du_an, self.khi_xong = ql, du_an, khi_xong
+        self.title("Sửa thời gian dự án")
+        self.configure(bg=theme.MAU_THE)
+        self.resizable(False, False)
+        self.transient(master)
+
+        khung_ngoai = tk.Frame(self, bg=theme.MAU_THE)
+        khung_ngoai.pack(fill="both", expand=True)
+        theme.tao_header_figma(khung_ngoai, tieu_de="Thời gian dự án", badge_text="DA", cao=82,
+                               subtitle=f"{du_an.ma_du_an} — {du_an.ten_du_an}")
+
+        khung = tk.Frame(khung_ngoai, bg=theme.MAU_THE, padx=26, pady=18)
+        khung.pack(fill="both", expand=True)
+        if not du_an.han_ket_thuc:
+            tk.Label(khung, text=f"Dự án chưa đặt hạn; gợi ý hạn sau {SO_NGAY_HAN_MAC_DINH} ngày kể từ ngày bắt đầu.",
+                     bg=theme.MAU_THE, fg=theme.MAU_CHU_PHU, font=theme.FONT_NHO, anchor="w").pack(fill="x", pady=(0, 8))
+        self.khung_thoi_gian = KhungThoiGianDuAn(khung, du_an.ngay_bat_dau, du_an.han_ket_thuc)
+        self.khung_thoi_gian.pack(fill="x", pady=(0, 8))
+        self.lbl_loi = tk.Label(khung, text="", bg=theme.MAU_THE, fg="#dc2626", font=theme.FONT_NHO, anchor="w")
+        self.lbl_loi.pack(fill="x", pady=(0, 8))
+
+        tk.Frame(khung, bg="#edf1f4", height=1).pack(fill="x", pady=(2, 12))
+        hang_nut = tk.Frame(khung, bg=theme.MAU_THE)
+        hang_nut.pack(fill="x")
+        theme.tao_nut_chinh(hang_nut, text="Lưu", command=self.luu, width=110, height=38).pack(side="right")
+        theme.tao_nut_phu(hang_nut, text="Hủy", command=self.destroy, width=96, height=38).pack(side="right", padx=(0, 8))
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+        can_giua(self, 520, 330)
+        self.wait_visibility()
+        self.grab_set()
+
+    def luu(self):
+        self.lbl_loi.configure(text="")
+        try:
+            ngay_bat_dau, han_ket_thuc = self.khung_thoi_gian.lay_gia_tri()
+            self.ql.cap_nhat_thoi_gian_du_an(self.du_an, ngay_bat_dau, han_ket_thuc)
+        except DuLieuKhongHopLeError as loi:
+            self.lbl_loi.configure(text=loi.thong_diep)
+            return
+        except KhongCoQuyenError as loi:
+            messagebox.showerror("Từ chối quyền", loi.thong_diep, parent=self)
+            return
+        except LoiLuuTruError as loi:
+            messagebox.showerror("Lỗi lưu trữ", loi.thong_diep, parent=self)
+            return
+        except KanbanException as loi:
+            self.lbl_loi.configure(text=loi.thong_diep)
+            return
+        self.destroy()
+        if self.khi_xong:
+            self.khi_xong()
