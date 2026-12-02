@@ -15,7 +15,7 @@ from ui.dialogs.confirm_dialog import xac_nhan
 from ui.dialogs.doi_mat_khau_dialog import DoiMatKhauDialog
 from ui.dialogs.thong_tin_ca_nhan_dialog import TimKiemToanBoDialog
 from ui.dialogs.quy_trinh_dialog import (
-    QuyTrinhDialog, yeu_cau_mo_lai_popup, yeu_cau_gia_han_popup, xuat_bao_cao_popup
+    yeu_cau_mo_lai_popup, yeu_cau_gia_han_popup, xuat_bao_cao_popup
 )
 from ui.dialogs.thong_bao_dialog import ThongBaoDialog
 from ui.dialogs.mo_rong_dialog import (
@@ -44,10 +44,6 @@ class HanhDongMainWindowMixin:
 
     def _cap_nhat_nut_chat(self):
         self.topbar.dat_trang_thai_chat(getattr(self.ql, "chat", None) is not None)
-
-    def mo_quy_trinh(self):
-        if self.du_an:
-            QuyTrinhDialog(self, self.ql, self.du_an, khi_xong=self.ve_lai)
 
     def mo_tim_kiem_toan_bo(self):
         def mo_kq(da, cv):
