@@ -41,6 +41,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r kaban-app/requirements.txt
           pip install pyinstaller
+          pip install "pyflakes==4.1.0"
+
+      # pyflakes (bỏ qua import thừa do có module re-export) + import thử mọi module của ứng dụng.
+      - name: Static check (pyflakes + import)
+        run: |
+          cd kaban-app
+          python tools/kiem_tra_tinh.py
+          cd ..
 
       - name: Run unit tests
         run: |

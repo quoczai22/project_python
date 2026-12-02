@@ -54,6 +54,6 @@ Tài khoản mẫu khi chưa có file dữ liệu: `admin / 123456` và `khoa / 
 
 ## Bản build Windows (.exe)
 
-GitHub Actions (`.github/workflows/build-exe.yml`) chạy toàn bộ test rồi build `KanbanApp.exe` bằng PyInstaller cho mỗi lần push/PR vào `main`. Gói exe **chỉ chứa file cấu hình** (`api_todos.json`, `chat_cau_hinh.json`), không chứa tài khoản, dự án, nhật ký hay thông báo. Khi chạy lần đầu, exe tạo thư mục `data/` cạnh file exe, chép các file cấu hình còn thiếu (không ghi đè file đã có) và tự tạo tài khoản mẫu `admin / 123456`, `khoa / 123456`.
+GitHub Actions (`.github/workflows/build-exe.yml`) chạy kiểm tra tĩnh (`python tools/kiem_tra_tinh.py`: pyflakes + import thử mọi module), chạy toàn bộ test rồi build `KanbanApp.exe` bằng PyInstaller cho mỗi lần push/PR vào `main`. Gói exe **chỉ chứa file cấu hình** (`api_todos.json`, `chat_cau_hinh.json`), không chứa tài khoản, dự án, nhật ký hay thông báo. Khi chạy lần đầu, exe tạo thư mục `data/` cạnh file exe, chép các file cấu hình còn thiếu (không ghi đè file đã có) và tự tạo tài khoản mẫu `admin / 123456`, `khoa / 123456`.
 
 API cần kết nối Internet. Mọi luồng API có timeout và hiển thị lỗi khi nguồn không khả dụng; dữ liệu dự án vẫn dùng được ngoại tuyến.
