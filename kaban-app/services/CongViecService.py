@@ -97,7 +97,13 @@ class CongViecService:
 
         du_an.them_cong_viec(cv)
         cv.nguoi_tao = nguoi_tao.ten_dang_nhap if nguoi_tao else ""
-        cv.trang_thai_duyet = "da_duyet" if nguoi_tao and nguoi_tao.vai_tro == "quan_tri" else "cho_duyet"
+        # Duyệt luôn khi admin tạo, hoặc Leader tạo cho thành viên trong nhóm mình.
+        # Leader tự giao việc cho chính mình vẫn chờ admin duyệt (Leader không tự duyệt việc của mình).
+        la_leader_giao_cho_nhom = (nguoi_tao is not None and nguoi_tao.vai_tro == "truong_nhom"
+                                   and nguoi_phu_trach != nguoi_tao.ten_dang_nhap
+                                   and nguoi_phu_trach in du_an.nhom.get(nguoi_tao.ten_dang_nhap, []))
+        duyet_luon = (nguoi_tao is not None and nguoi_tao.vai_tro == "quan_tri") or la_leader_giao_cho_nhom
+        cv.trang_thai_duyet = "da_duyet" if duyet_luon else "cho_duyet"
 
         try:
             self.du_an_service.luu_du_lieu()
