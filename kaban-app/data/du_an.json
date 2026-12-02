@@ -51,7 +51,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -79,7 +80,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -114,7 +116,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -142,7 +145,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -170,7 +174,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -198,7 +203,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -226,7 +232,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -254,7 +261,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -282,7 +290,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -317,7 +326,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -345,14 +355,24 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       }
     ],
     "NgayTao": "2026-10-07",
+    "NgayBatDau": "2026-10-07",
+    "HanKetThuc": "2026-12-16",
     "Nhom": {
-      "huy": ["quoc", "khoa", "phu"]
+      "huy": [
+        "quoc",
+        "khoa",
+        "phu"
+      ]
     },
-    "ThanhVienDaRoi": []
+    "ThanhVienDaRoi": [],
+    "DaLuuTru": false,
+    "NguoiLuuTru": "",
+    "ThoiGianLuuTru": ""
   },
   {
     "MaDuAn": "DA-002",
@@ -394,7 +414,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -422,12 +443,18 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       }
     ],
     "NgayTao": "2026-10-18",
+    "NgayBatDau": "2026-10-18",
+    "HanKetThuc": "2026-11-11",
     "Nhom": {},
-    "ThanhVienDaRoi": []
+    "ThanhVienDaRoi": [],
+    "DaLuuTru": false,
+    "NguoiLuuTru": "",
+    "ThoiGianLuuTru": ""
   },
   {
     "MaDuAn": "DA-003",
@@ -478,7 +505,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -506,7 +534,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -534,7 +563,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -562,7 +592,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -597,7 +628,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -625,7 +657,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -653,7 +686,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -688,7 +722,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -716,7 +751,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -744,7 +780,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -772,7 +809,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -800,12 +838,18 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       }
     ],
     "NgayTao": "2026-10-22",
+    "NgayBatDau": "2026-10-22",
+    "HanKetThuc": "2026-12-16",
     "Nhom": {},
-    "ThanhVienDaRoi": []
+    "ThanhVienDaRoi": [],
+    "DaLuuTru": false,
+    "NguoiLuuTru": "",
+    "ThoiGianLuuTru": ""
   },
   {
     "MaDuAn": "DA-004",
@@ -856,7 +900,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -884,7 +929,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -912,7 +958,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -940,7 +987,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -975,7 +1023,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1003,7 +1052,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1031,7 +1081,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1066,7 +1117,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1094,7 +1146,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1122,7 +1175,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1150,7 +1204,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -1178,12 +1233,18 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       }
     ],
     "NgayTao": "2026-10-22",
+    "NgayBatDau": "2026-10-22",
+    "HanKetThuc": "2026-12-16",
     "Nhom": {},
-    "ThanhVienDaRoi": []
+    "ThanhVienDaRoi": [],
+    "DaLuuTru": false,
+    "NguoiLuuTru": "",
+    "ThoiGianLuuTru": ""
   },
   {
     "MaDuAn": "DA-005",
@@ -1234,7 +1295,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1262,7 +1324,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1290,7 +1353,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1318,7 +1382,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -1353,7 +1418,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1381,7 +1447,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1409,7 +1476,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1444,7 +1512,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1472,7 +1541,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1500,7 +1570,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1528,7 +1599,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -1556,12 +1628,18 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       }
     ],
     "NgayTao": "2026-10-22",
+    "NgayBatDau": "2026-10-22",
+    "HanKetThuc": "2026-12-16",
     "Nhom": {},
-    "ThanhVienDaRoi": []
+    "ThanhVienDaRoi": [],
+    "DaLuuTru": false,
+    "NguoiLuuTru": "",
+    "ThoiGianLuuTru": ""
   },
   {
     "MaDuAn": "DA-006",
@@ -1612,7 +1690,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1640,7 +1719,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1668,7 +1748,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1696,7 +1777,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -1731,7 +1813,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1759,7 +1842,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1787,7 +1871,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1822,7 +1907,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1850,7 +1936,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1878,7 +1965,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1906,7 +1994,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecKhan",
@@ -1934,7 +2023,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1962,7 +2052,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -1990,7 +2081,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -2018,7 +2110,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -2046,7 +2139,8 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       },
       {
         "LoaiCongViec": "CongViecThuong",
@@ -2074,11 +2168,17 @@
         "LyDoChuaHoanThanh": "",
         "NguoiDanhDau": "",
         "ThoiGianDanhDau": "",
-        "TrangThaiTruoc": ""
+        "TrangThaiTruoc": "",
+        "Checklist": []
       }
     ],
     "NgayTao": "2026-10-22",
+    "NgayBatDau": "2026-10-22",
+    "HanKetThuc": "2026-12-16",
     "Nhom": {},
-    "ThanhVienDaRoi": []
+    "ThanhVienDaRoi": [],
+    "DaLuuTru": false,
+    "NguoiLuuTru": "",
+    "ThoiGianLuuTru": ""
   }
 ]

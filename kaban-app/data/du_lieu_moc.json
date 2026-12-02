@@ -6,7 +6,9 @@
       "ho_ten": "Quản trị viên Hệ thống",
       "email": "admin@kanban.vn",
       "vai_tro": "quan_tri",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "quoc",
@@ -14,7 +16,9 @@
       "ho_ten": "Trịnh Quốc",
       "email": "quoc@kanban.vn",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "khoa",
@@ -22,7 +26,9 @@
       "ho_ten": "Đăng Khoa",
       "email": "khoa@kanban.vn",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "huy",
@@ -30,7 +36,9 @@
       "ho_ten": "Gia Huy",
       "email": "huy@kanban.vn",
       "vai_tro": "truong_nhom",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "phu",
@@ -38,7 +46,9 @@
       "ho_ten": "Hồng Phú",
       "email": "phu@kanban.vn",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_an",
@@ -46,7 +56,9 @@
       "ho_ten": "An — phụ trách thư viện",
       "email": "demo_an@example.test",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_binh",
@@ -54,7 +66,9 @@
       "ho_ten": "Bình — kiểm thử nghiệp vụ",
       "email": "demo_binh@example.test",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_chi",
@@ -62,7 +76,9 @@
       "ho_ten": "Chi — điều phối sự kiện",
       "email": "demo_chi@example.test",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_dung",
@@ -70,7 +86,9 @@
       "ho_ten": "Dũng — phụ trách thiết bị",
       "email": "demo_dung@example.test",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_linh",
@@ -78,7 +96,9 @@
       "ho_ten": "Linh — thiết kế giao diện",
       "email": "demo_linh@example.test",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_mai",
@@ -86,7 +106,9 @@
       "ho_ten": "Mai — phụ trách nội dung",
       "email": "demo_mai@example.test",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_1",
@@ -94,7 +116,9 @@
       "ho_ten": "Leanne Graham",
       "email": "Sincere@april.biz",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_2",
@@ -102,7 +126,9 @@
       "ho_ten": "Ervin Howell",
       "email": "Shanna@melissa.tv",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_3",
@@ -110,7 +136,9 @@
       "ho_ten": "Clementine Bauch",
       "email": "Nathan@yesenia.net",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_4",
@@ -118,7 +146,9 @@
       "ho_ten": "Patricia Lebsack",
       "email": "Julianne.OConner@kory.org",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_5",
@@ -126,7 +156,9 @@
       "ho_ten": "Chelsey Dietrich",
       "email": "Lucio_Hettinger@annie.ca",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_6",
@@ -134,7 +166,9 @@
       "ho_ten": "Mrs. Dennis Schulist",
       "email": "Karley_Dach@jasper.info",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_7",
@@ -142,7 +176,9 @@
       "ho_ten": "Kurtis Weissnat",
       "email": "Telly.Hoeger@billy.biz",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_8",
@@ -150,7 +186,9 @@
       "ho_ten": "Nicholas Runolfsdottir V",
       "email": "Sherwood@rosamond.me",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_9",
@@ -158,7 +196,9 @@
       "ho_ten": "Glenna Reichert",
       "email": "Chaim_McDermott@dana.io",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     },
     {
       "ten_dang_nhap": "demo_10",
@@ -166,7 +206,9 @@
       "ho_ten": "Clementina DuBuque",
       "email": "Rey.Padberg@karina.biz",
       "vai_tro": "thanh_vien",
-      "bi_khoa": false
+      "bi_khoa": false,
+      "yeu_cau_sua_thong_tin": null,
+      "ly_do_tu_choi_sua": ""
     }
   ]
 }
