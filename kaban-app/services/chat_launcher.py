@@ -6,6 +6,7 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
 import time
 
@@ -15,6 +16,7 @@ from logger import logger
 CONG_MAC_DINH = 8765
 FILE_BAT = os.path.join(THU_MUC_GOC, "chat_server.bat")
 FILE_CAU_HINH = os.path.join(THU_MUC_DATA, "chat_cau_hinh.json")
+_server_process = None
 
 _MAU_HOST = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
 
@@ -29,6 +31,19 @@ def lay_ip_lan() -> str:
         return "127.0.0.1"
     finally:
         s.close()
+
+
+def lay_cac_ip_lan() -> list[str]:
+    """Hiển thị nhiều IP khi máy có Wi-Fi, Ethernet hoặc VPN."""
+    ds = []
+    ip_chinh = lay_ip_lan()
+    if ip_chinh != "127.0.0.1":
+        ds.append(ip_chinh)
+    try:
+        ds.extend(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    return list(dict.fromkeys(ip for ip in ds if ip != "127.0.0.1" and not ip.startswith("169.254.")))
 
 
 def tao_url(host: str, cong: int = CONG_MAC_DINH) -> str:
@@ -91,17 +106,48 @@ def chay_file_bat(khoi_dong=None):
     khoi_dong(FILE_BAT)
 
 
-def bat_may_chu(khoi_dong=None, toi_da: float = 10.0) -> str:
+def chay_server_dong_goi():
+    """Bản .exe tự chạy server, không cần Python hoặc .bat ngoài gói."""
+    global _server_process
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    _server_process = subprocess.Popen([sys.executable, "--chat-server"],
+                                       cwd=THU_MUC_GOC, creationflags=flags)
+    return _server_process
+
+
+def dung_server_dong_goi():
+    global _server_process
+    if _server_process is not None and _server_process.poll() is None:
+        if sys.platform == "win32":
+            # PyInstaller onefile có tiến trình giải nén con; dừng cả cây để nhả cổng.
+            subprocess.run(["taskkill", "/PID", str(_server_process.pid), "/T", "/F"],
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        else:
+            _server_process.terminate()
+        try:
+            _server_process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            _server_process.kill()
+    _server_process = None
+
+
+def bat_may_chu(khoi_dong=None, toi_da: float = 25.0) -> str:
     """Bảo đảm server chat đang chạy trên máy này. Trả về địa chỉ để máy NÀY kết nối (ws://127.0.0.1:...).
 
     Nếu cổng đã mở sẵn (server chạy từ trước) thì không chạy thêm.
     """
     if not cong_dang_mo("127.0.0.1"):
-        chay_file_bat(khoi_dong)
+        if getattr(sys, "frozen", False) and khoi_dong is None:
+            chay_server_dong_goi()
+        else:
+            chay_file_bat(khoi_dong)
         if not cho_server_san_sang("127.0.0.1", toi_da=toi_da):
+            if getattr(sys, "frozen", False) and khoi_dong is None:
+                dung_server_dong_goi()
             raise TimeoutError(
-                "Server chưa lên sau vài giây. Xem cửa sổ đen vừa mở để biết lỗi "
-                "(thường là thiếu Python hoặc thư viện websockets)."
+                "Server chat chưa mở cổng 8765. "
+                "Kiểm tra cổng có bị chiếm và xem data/chat_server.log."
             )
     return tao_url("127.0.0.1")
 
@@ -113,6 +159,12 @@ def ket_noi(ql, url: str):
     ngat_ket_noi(ql)
     client = ChatClient(url)
     client.bat_dau()
+    han = time.monotonic() + 5.0
+    while not client.da_ket_noi and time.monotonic() < han:
+        time.sleep(0.05)
+    if not client.da_ket_noi:
+        client.dung()
+        raise ConnectionError(f"Không bắt tay WebSocket được với {url}. Kiểm tra server, IP và tường lửa.")
     ql.chat = client
     return client
 
