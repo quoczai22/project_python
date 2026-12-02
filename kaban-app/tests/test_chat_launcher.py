@@ -63,6 +63,14 @@ class TestDoCong(unittest.TestCase):
 
 
 class TestBatMayChu(unittest.TestCase):
+    def test_ban_dong_goi_tu_chay_exe(self):
+        with mock.patch.object(cl.sys, "frozen", True, create=True), \
+             mock.patch.object(cl, "cong_dang_mo", return_value=False), \
+             mock.patch.object(cl, "cho_server_san_sang", return_value=True), \
+             mock.patch.object(cl, "chay_server_dong_goi") as chay:
+            self.assertEqual(cl.bat_may_chu(), "ws://127.0.0.1:8765")
+            chay.assert_called_once()
+
     def test_file_bat_ton_tai_va_dung_cong(self):
         self.assertTrue(os.path.isfile(cl.FILE_BAT))
         with open(cl.FILE_BAT, "rb") as f:
@@ -113,6 +121,18 @@ class TestCauHinh(unittest.TestCase):
                 f.write("{khong phai json")
             with mock.patch.object(cl, "FILE_CAU_HINH", duong_dan):
                 self.assertEqual(cl.doc_cau_hinh(), {})
+
+
+class TestBaoTrangThaiKetNoi(unittest.TestCase):
+    def test_khong_bao_thanh_cong_truoc_khi_websocket_noi_that(self):
+        ql = SimpleNamespace(chat=None)
+        client = mock.Mock(da_ket_noi=False)
+        with mock.patch("services.chat_client.ChatClient", return_value=client), \
+             mock.patch.object(cl.time, "monotonic", side_effect=[0, 6]):
+            with self.assertRaises(ConnectionError):
+                cl.ket_noi(ql, "ws://127.0.0.1:8765")
+        self.assertIsNone(ql.chat)
+        client.dung.assert_called_once()
 
 
 @unittest.skipUnless(CO_WEBSOCKETS, "cần thư viện websockets")

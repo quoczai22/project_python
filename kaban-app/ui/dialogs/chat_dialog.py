@@ -1,5 +1,6 @@
 """ChatDialog: Hộp thoại nút "Chat" — bật máy chủ chat bằng file .bat hoặc kết nối tới máy chủ của người khác."""
 import threading
+import sys
 import tkinter as tk
 
 from services import chat_launcher
@@ -44,13 +45,18 @@ class ChatDialog(tk.Toplevel):
         # --- Cách 1: máy này làm máy chủ ---
         tk.Label(than, text="1. Máy này làm máy chủ chat", bg=theme.MAU_THE, fg=theme.MAU_CHU_NHAN,
                  font=theme.FONT_DAM, anchor="w").pack(fill="x")
-        tk.Label(than, text="Chỉ cần 1 máy trong nhóm làm việc này (ví dụ nhóm trưởng). Sẽ mở một cửa sổ đen, "
-                            "đừng tắt nó trong lúc chat.",
+        huong_dan = ("Server chạy nền cùng ứng dụng; giữ ứng dụng này mở trong lúc chat."
+                     if getattr(sys, "frozen", False) else
+                     "Chỉ cần 1 máy làm máy chủ. Cửa sổ đen phải được giữ mở trong lúc chat.")
+        tk.Label(than, text=huong_dan,
                  bg=theme.MAU_THE, fg=theme.MAU_CHU_PHU, font=theme.FONT_NHO, anchor="w",
                  justify="left", wraplength=470).pack(fill="x", pady=(2, 6))
         self.btn_may_chu = theme.tao_nut_chinh(than, text="Bật máy chủ chat", command=self._bat_may_chu,
                                                width=170, height=34)
         self.btn_may_chu.pack(anchor="w")
+        if getattr(sys, "frozen", False):
+            theme.tao_nut_phu(than, text="Tắt máy chủ chat", command=self._tat_may_chu,
+                             width=170, height=32).pack(anchor="w", pady=(4, 0))
         self.lbl_ip = tk.Label(than, text="", bg=theme.MAU_THE, fg=theme.MAU_CHINH_DAM,
                                font=theme.FONT_DAM, anchor="w", justify="left", wraplength=470)
         self.lbl_ip.pack(fill="x", pady=(6, 0))
@@ -142,7 +148,7 @@ class ChatDialog(tk.Toplevel):
     # ---------- Hành động ----------
     def _bat_may_chu(self):
         self._thong_bao("Đang bật máy chủ chat... (vài giây)")
-        ip_lan = chat_launcher.lay_ip_lan()
+        cac_ip = chat_launcher.lay_cac_ip_lan()
 
         def viec():
             url = chat_launcher.bat_may_chu()          # chạy chat_server.bat nếu cổng chưa mở
@@ -153,8 +159,8 @@ class ChatDialog(tk.Toplevel):
             if loi is not None:
                 self._thong_bao(self._dich_loi(loi), loi=True)
                 return
-            self.lbl_ip.configure(text=f"Cho các máy khác nhập IP:  {ip_lan}")
-            self._thong_bao("Xong. Đóng cửa sổ này, mở lại công việc để thấy khung bình luận ● Trực tuyến.")
+            self.lbl_ip.configure(text="IP máy chủ: " + (", ".join(cac_ip) if cac_ip else "Chưa tìm thấy IP LAN"))
+            self._thong_bao("Đã bật server. Máy khác dùng IP cùng mạng; cho phép ứng dụng qua Windows Firewall nếu được hỏi.")
 
         self._chay_nen(viec, xong)
 
@@ -191,6 +197,12 @@ class ChatDialog(tk.Toplevel):
         self._cap_nhat_trang_thai()
         if self.khi_xong:
             self.khi_xong()
+
+    def _tat_may_chu(self):
+        chat_launcher.ngat_ket_noi(self.ql)
+        chat_launcher.dung_server_dong_goi()
+        self._thong_bao("Đã tắt máy chủ chat trên máy này.")
+        self._cap_nhat_trang_thai()
 
     @staticmethod
     def _dich_loi(loi: Exception) -> str:

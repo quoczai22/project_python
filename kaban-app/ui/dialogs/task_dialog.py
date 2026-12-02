@@ -37,7 +37,11 @@ class TaskDialog(tk.Toplevel):
         tieu_de_cs = f"Chi tiết công việc - {cong_viec.ma_cong_viec}" if cong_viec else "Thêm công việc mới"
         self.title(tieu_de_cs)
         self.configure(bg=theme.MAU_THE)
-        self.minsize(720, 760 if cong_viec else 580)
+        # Kích thước cửa sổ không vượt quá màn hình (chừa chỗ cho taskbar/thanh tiêu đề)
+        rong_man, cao_man = self.winfo_screenwidth(), self.winfo_screenheight()
+        self._rong_mo = min(760, rong_man - 40)
+        self._cao_mo = min(920 if cong_viec else 620, cao_man - 100)
+        self.minsize(min(720, self._rong_mo), min(760 if cong_viec else 580, self._cao_mo))
         self.transient(master)
         self.protocol("WM_DELETE_WINDOW", self._dong)
 
@@ -75,7 +79,7 @@ class TaskDialog(tk.Toplevel):
             self._dat_ngay(self.ent_ket_thuc, self._ngay_kt_mac_dinh)
             self._cap_nhat_goi_y_han()
 
-        can_giua(self, 760, 920 if cong_viec else 620)
+        can_giua(self, self._rong_mo, self._cao_mo)
         if self.co_quyen_sua:
             self.ent_tieu_de.focus_set()
         self.bind("<Escape>", lambda _e: self._dong())
@@ -124,8 +128,8 @@ class TaskDialog(tk.Toplevel):
         self.lbl_thong_bao = tk.Label(hang_nut, text=noi_dung_tb, bg=theme.MAU_THE, fg=theme.MAU_CANH_BAO if noi_dung_tb else theme.MAU_LOI, font=theme.FONT_NHO, anchor="w", wraplength=380)
         self.lbl_thong_bao.pack(side="left", fill="x", expand=True)
 
-        khung = tk.Frame(khung_ngoai, bg=theme.MAU_THE, padx=24, pady=10)
-        khung.pack(fill="both", expand=True)
+        # Vùng nội dung có thanh cuộn dọc (header và footer vẫn cố định)
+        khung = self._tao_vung_cuon(khung_ngoai)
 
         if self.cong_viec:
             cv = self.cong_viec
@@ -251,6 +255,44 @@ class TaskDialog(tk.Toplevel):
                 khi_thay_doi=self._khi_binh_luan_thay_doi, bao_loi_cb=lambda msg: self._bao_loi(msg, popup=True))
             self.checklist_box.pack(fill="x", pady=(0, 4))
             self._dung_binh_luan(khung)
+
+    def _tao_vung_cuon(self, cha):
+        """Tạo vùng cuộn dọc (Canvas + Scrollbar); trả về Frame bên trong để đặt widget vào."""
+        vung = tk.Frame(cha, bg=theme.MAU_THE)
+        vung.pack(fill="both", expand=True)
+
+        self._canvas_cuon = tk.Canvas(vung, bg=theme.MAU_THE, highlightthickness=0, bd=0, yscrollincrement=20)
+        thanh = ttk.Scrollbar(vung, orient="vertical", command=self._canvas_cuon.yview)
+        self._canvas_cuon.configure(yscrollcommand=thanh.set)
+        thanh.pack(side="right", fill="y")
+        self._canvas_cuon.pack(side="left", fill="both", expand=True)
+
+        khung = tk.Frame(self._canvas_cuon, bg=theme.MAU_THE, padx=24, pady=10)
+        id_khung = self._canvas_cuon.create_window((0, 0), window=khung, anchor="nw")
+
+        # Cập nhật vùng cuộn khi nội dung đổi kích thước; ép nội dung rộng bằng canvas
+        khung.bind("<Configure>", lambda _e: self._canvas_cuon.configure(scrollregion=self._canvas_cuon.bbox("all")))
+        self._canvas_cuon.bind("<Configure>", lambda e: self._canvas_cuon.itemconfigure(id_khung, width=e.width))
+
+        # Lăn chuột ở bất kỳ đâu trong hộp thoại (Windows/macOS: MouseWheel, Linux: Button-4/5)
+        for su_kien in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.bind(su_kien, self._cuon_bang_chuot, add="+")
+        return khung
+
+    def _cuon_bang_chuot(self, event):
+        # Listbox/Textbox (bình luận, checklist, mô tả) tự cuộn nội dung của chúng
+        if isinstance(event.widget, (tk.Listbox, tk.Text)):
+            return
+        dau, cuoi = self._canvas_cuon.yview()
+        if dau <= 0.0 and cuoi >= 1.0:  # nội dung vừa màn hình, không cần cuộn
+            return
+        if getattr(event, "num", None) == 4:
+            huong = -1
+        elif getattr(event, "num", None) == 5:
+            huong = 1
+        else:
+            huong = -1 if event.delta > 0 else 1
+        self._canvas_cuon.yview_scroll(huong * 3, "units")
 
     def _dat_ngay(self, o_chon_ngay, chuoi_ngay):
         """Gán ngày 'YYYY-MM-DD' cho DateEntry; nếu dữ liệu cũ sai định dạng thì dùng hôm nay."""

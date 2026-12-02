@@ -12,7 +12,7 @@ import shutil
 import sys
 import tkinter as tk
 
-from config import TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC
+from config import TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC, THU_MUC_DATA
 from services.QuanLyKaban import QuanLyKanban
 from ui.styles import theme
 from ui.login_window import LoginWindow
@@ -121,6 +121,19 @@ def ket_noi_chat(ql: QuanLyKanban, url):
 
 
 def main():
+    if "--chat-server" in sys.argv:
+        import asyncio
+        import logging
+        from chat_server import chay_server
+        os.makedirs(THU_MUC_DATA, exist_ok=True)
+        logger.handlers.clear()
+        logger.addHandler(logging.FileHandler(os.path.join(THU_MUC_DATA, "chat_server.log"), encoding="utf-8"))
+        try:
+            asyncio.run(chay_server())
+        except Exception:
+            logger.exception("Máy chủ chat không khởi động được")
+            raise
+        return
     chuan_bi_du_lieu_khi_dong_goi()
     logger.info("Khởi động Ứng dụng Quản lý Kanban...")
     ql = QuanLyKanban(TEN_FILE_DU_AN, TEN_FILE_DU_LIEU_MOC)
@@ -135,6 +148,8 @@ def main():
             client = getattr(ql, "chat", None)   # gồm cả client bật từ nút Chat trong ứng dụng
             if client is not None:
                 client.dung()
+            from services.chat_launcher import dung_server_dong_goi
+            dung_server_dong_goi()
 
 if __name__ == "__main__":
     main()
