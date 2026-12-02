@@ -10,6 +10,7 @@ from exceptions import KanbanException, KhongCoQuyenError, LoiLuuTruError
 from ui.views.stats_view import StatsView
 from ui.dialogs.chat_dialog import ChatDialog
 from ui.dialogs.column_dialog import TaoDuAnDialog, ThanhVienDuAnDialog
+from ui.features.du_an.project_dialog import SuaThoiGianDuAnDialog
 from ui.dialogs.confirm_dialog import xac_nhan
 from ui.dialogs.doi_mat_khau_dialog import DoiMatKhauDialog
 from ui.dialogs.thong_tin_ca_nhan_dialog import TimKiemToanBoDialog
@@ -75,6 +76,19 @@ class HanhDongMainWindowMixin:
     # ==================== THAO TÁC DỰ ÁN & TÀI KHOẢN ====================
     def tao_du_an(self):
         TaoDuAnDialog(self, self.ql, khi_xong=lambda d: self._nap_du_an(chon_ma=d.ma_du_an))
+
+    def sua_thoi_gian_du_an(self):
+        if not self.du_an:
+            return
+        nd = self.ql.nguoi_dung_hien_tai
+        if nd is None or nd.vai_tro != "quan_tri":
+            messagebox.showwarning("Không có quyền", "Chỉ Quản trị viên mới được sửa thời gian dự án.", parent=self)
+            return
+        if self.du_an.da_luu_tru:
+            messagebox.showwarning("Dự án lưu trữ", "Dự án đang lưu trữ (chỉ đọc). Hãy khôi phục trước khi sửa.", parent=self)
+            return
+        ma = self.du_an.ma_du_an
+        SuaThoiGianDuAnDialog(self, self.ql, self.du_an, khi_xong=lambda: self._nap_du_an(chon_ma=ma))
 
     def quan_ly_thanh_vien(self):
         if self.du_an:

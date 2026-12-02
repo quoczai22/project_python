@@ -38,7 +38,8 @@ class DuAnService:
         self.bo_luu_tru.ghi_json(ten_file, du_lieu)
         return True
 
-    def tao_du_an(self, ma_du_an: str, ten_du_an: str, danh_sach_cot=None):
+    def tao_du_an(self, ma_du_an: str, ten_du_an: str, danh_sach_cot=None,
+                  ngay_bat_dau=None, han_ket_thuc=None):
         """Tạo mới một dự án, ném ngoại lệ nếu trùng mã hoặc lưu thất bại (kèm Rollback)."""
         if self.tim_du_an_theo_ma(ma_du_an) is not None:
             raise XungDotDuLieuError(
@@ -47,7 +48,8 @@ class DuAnService:
                 gia_tri=ma_du_an
             )
 
-        du_an = DuAn(ma_du_an=ma_du_an, ten_du_an=ten_du_an, danh_sach_cot=danh_sach_cot)
+        du_an = DuAn(ma_du_an=ma_du_an, ten_du_an=ten_du_an, danh_sach_cot=danh_sach_cot,
+                     ngay_bat_dau=ngay_bat_dau, han_ket_thuc=han_ket_thuc)
         self.danh_sach_du_an.append(du_an)
 
         try:
@@ -58,6 +60,18 @@ class DuAnService:
             self.danh_sach_du_an.remove(du_an)  # ROLLBACK
             logger.error(f"Rollback: Đã hủy dự án '{ma_du_an}' do lỗi lưu trữ: {err}")
             raise LoiLuuTruError(f"Tạo dự án thất bại do lỗi lưu trữ: {err}", loi_goc=err)
+
+    def cap_nhat_thoi_gian(self, du_an: DuAn, ngay_bat_dau, han_ket_thuc=""):
+        """Đổi ngày bắt đầu / hạn kết thúc của dự án; lưu lỗi thì khôi phục giá trị cũ (Rollback)."""
+        cu = (du_an.ngay_bat_dau, du_an.han_ket_thuc)
+        du_an.dat_thoi_gian(ngay_bat_dau, han_ket_thuc)
+        try:
+            self.luu_du_lieu()
+        except Exception as err:
+            du_an.dat_thoi_gian(*cu)  # ROLLBACK
+            raise LoiLuuTruError(f"Cập nhật thời gian dự án thất bại do lỗi lưu trữ: {err}", loi_goc=err)
+        logger.info(f"Đã cập nhật thời gian dự án '{du_an.ma_du_an}': {du_an.ngay_bat_dau} -> {du_an.han_ket_thuc or '(chưa đặt hạn)'}")
+        return du_an
 
     def tim_du_an_theo_ma(self, ma_du_an: str):
         """Tìm kiếm dự án theo mã; nếu không có trả về None."""

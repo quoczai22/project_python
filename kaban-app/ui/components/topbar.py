@@ -139,6 +139,12 @@ class TopbarComponent(tk.Frame):
         )
         self.lbl_ten_da.pack(anchor="w", pady=(2, 0))
 
+        self.lbl_thoi_gian_da = tk.Label(
+            ben_trai, text="", bg=theme.MAU_NEN, fg="#64748b",
+            font=theme.FONT_NHO, anchor="w"
+        )
+        self.lbl_thoi_gian_da.pack(anchor="w", pady=(2, 0))
+
         # 2. Thanh tìm kiếm và bộ lọc
         hang_loc = tk.Frame(self, bg=theme.MAU_NEN, padx=16, pady=4)
         hang_loc.pack(fill="x")
@@ -301,6 +307,24 @@ class TopbarComponent(tk.Frame):
             self.lbl_ten_da.configure(text=f"{ma_da} — {ten_da}")
         else:
             self.lbl_ten_da.configure(text=ten_da)
+
+    def cap_nhat_thoi_gian(self, du_an):
+        """Hiện ngày bắt đầu, hạn kết thúc và số ngày còn lại của dự án (đỏ khi quá hạn, cam khi còn ≤ 7 ngày)."""
+        if du_an is None:
+            self.lbl_thoi_gian_da.configure(text="")
+            return
+        con_lai = du_an.so_ngay_con_lai()
+        if con_lai is None:
+            van_ban, mau = f"Bắt đầu: {du_an.ngay_bat_dau}  ·  Chưa đặt hạn kết thúc", "#64748b"
+        else:
+            if con_lai < 0:
+                trang_thai, mau = f"quá hạn {-con_lai} ngày", theme.MAU_LOI
+            elif con_lai == 0:
+                trang_thai, mau = "hết hạn hôm nay", theme.MAU_CANH_BAO
+            else:
+                trang_thai, mau = f"còn {con_lai} ngày", theme.MAU_CANH_BAO if con_lai <= 7 else "#64748b"
+            van_ban = f"Bắt đầu: {du_an.ngay_bat_dau}  ·  Hạn kết thúc: {du_an.han_ket_thuc} ({trang_thai})"
+        self.lbl_thoi_gian_da.configure(text=van_ban, fg=mau)
 
     def cap_nhat_thanh_vien(self, ds_thanh_vien):
         """Cập nhật danh sách thành viên trong dropdown lọc."""

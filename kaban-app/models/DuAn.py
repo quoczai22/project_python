@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import date, datetime
 from config import TRANG_THAI_HOP_LE
 from models.CongViec import CongViec
 from exceptions import DuLieuKhongHopLeError, KhongTimThayError, XungDotDuLieuError
@@ -16,7 +16,8 @@ class DuAn:
     """
 
     def __init__(self, ma_du_an, ten_du_an, danh_sach_cot=None, thanh_vien_tham_gia=None,
-                 danh_sach_cong_viec=None, ngay_tao=None, nhom=None, thanh_vien_da_roi=None):
+                 danh_sach_cong_viec=None, ngay_tao=None, nhom=None, thanh_vien_da_roi=None,
+                 ngay_bat_dau=None, han_ket_thuc=None):
         self.ma_du_an = ma_du_an
         self.ten_du_an = ten_du_an
         self.danh_sach_cot = danh_sach_cot if danh_sach_cot is not None else [
@@ -27,6 +28,8 @@ class DuAn:
         self.ngay_tao = ngay_tao if ngay_tao is not None else datetime.now().strftime("%Y-%m-%d")
         self.nhom = nhom if nhom is not None else {}
         self.thanh_vien_da_roi = thanh_vien_da_roi if thanh_vien_da_roi is not None else []
+        # Thời gian dự án: thiếu ngày bắt đầu thì lấy ngày tạo; hạn kết thúc rỗng nghĩa là chưa đặt hạn.
+        self.dat_thoi_gian(ngay_bat_dau or self.ngay_tao, han_ket_thuc or "")
         # Lưu trữ (archive): dự án bị ẩn khỏi bảng và chỉ đọc cho tới khi admin khôi phục.
         self.da_luu_tru = False
         self.nguoi_luu_tru = ""
@@ -90,6 +93,46 @@ class DuAn:
                 gia_tri=ngay_tao
             )
         self._ngay_tao = str(ngay_tao)
+
+    @staticmethod
+    def _KiemTraNgay(giaTri, truongLoi, tenHienThi):
+        """Trả về date nếu giaTri là ngày YYYY-MM-DD hợp lệ trong lịch, ngược lại ném DuLieuKhongHopLeError."""
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(giaTri or "")):
+            raise DuLieuKhongHopLeError(f"{tenHienThi} '{giaTri}' không hợp lệ. Yêu cầu định dạng YYYY-MM-DD",
+                                        truong_loi=truongLoi, gia_tri=giaTri)
+        try:
+            return datetime.strptime(str(giaTri), "%Y-%m-%d").date()
+        except ValueError as loi:
+            raise DuLieuKhongHopLeError(f"{tenHienThi} không hợp lệ trong lịch: {loi}",
+                                        truong_loi=truongLoi, gia_tri=giaTri)
+
+    @property
+    def ngay_bat_dau(self):
+        return getattr(self, "_ngay_bat_dau", self.ngay_tao)
+
+    @property
+    def han_ket_thuc(self):
+        """Hạn kết thúc dự án dạng YYYY-MM-DD; chuỗi rỗng nghĩa là chưa đặt hạn."""
+        return getattr(self, "_han_ket_thuc", "")
+
+    def dat_thoi_gian(self, ngay_bat_dau, han_ket_thuc=""):
+        """Đặt ngày bắt đầu và hạn kết thúc cùng lúc (hạn có thể rỗng); hạn không được trước ngày bắt đầu."""
+        bat_dau = self._KiemTraNgay(ngay_bat_dau, "ngay_bat_dau", "Ngày bắt đầu dự án")
+        han = str(han_ket_thuc or "").strip()
+        if han:
+            ket_thuc = self._KiemTraNgay(han, "han_ket_thuc", "Hạn kết thúc dự án")
+            if ket_thuc < bat_dau:
+                raise DuLieuKhongHopLeError("Hạn kết thúc dự án không được trước ngày bắt đầu",
+                                            truong_loi="han_ket_thuc", gia_tri=han)
+        self._ngay_bat_dau = str(ngay_bat_dau)
+        self._han_ket_thuc = han
+
+    def so_ngay_con_lai(self, hom_nay=None):
+        """Số ngày còn lại tới hạn kết thúc (âm nếu đã quá hạn); None nếu chưa đặt hạn."""
+        if not self.han_ket_thuc:
+            return None
+        hom_nay = hom_nay or date.today()
+        return (datetime.strptime(self.han_ket_thuc, "%Y-%m-%d").date() - hom_nay).days
 
     @property
     def thanh_vien_tham_gia(self):
@@ -260,6 +303,8 @@ class DuAn:
                 cong_viec.to_dict() for cong_viec in self.danh_sach_cong_viec
             ],
             "NgayTao": self.ngay_tao,
+            "NgayBatDau": self.ngay_bat_dau,
+            "HanKetThuc": self.han_ket_thuc,
             "Nhom": self.nhom,
             "ThanhVienDaRoi": self.thanh_vien_da_roi,
             "DaLuuTru": self.da_luu_tru,
@@ -292,6 +337,8 @@ class DuAn:
             ngay_tao=data.get("NgayTao"),
             nhom=data.get("Nhom", {}),
             thanh_vien_da_roi=data.get("ThanhVienDaRoi", []),
+            ngay_bat_dau=data.get("NgayBatDau"),
+            han_ket_thuc=data.get("HanKetThuc"),
         )
         duAn.da_luu_tru = cls._DocGiaTriDungSai(data.get("DaLuuTru", False))
         duAn.nguoi_luu_tru = str(data.get("NguoiLuuTru", "") or "")
