@@ -1,7 +1,6 @@
 """ThanhVienDuAnDialog: Xem, thêm, xóa thành viên của dự án."""
 import tkinter as tk
 import threading
-import secrets
 from tkinter import ttk, messagebox, simpledialog
 from exceptions import (
     KanbanException, KhongCoQuyenError, XungDotDuLieuError,
@@ -216,7 +215,7 @@ class ThanhVienDuAnDialog(tk.Toplevel):
     def nhap_tai_khoan_mau(self):
         if not messagebox.askyesno("Tạo tài khoản demo", "Lấy tối đa 10 tài khoản mẫu từ JSONPlaceholder?", parent=self):
             return
-        from services.api_mo_rong import lay_nguoi_dung_mau
+        from services.api_mo_rong import ap_dung_tai_khoan_mau, lay_nguoi_dung_mau, tom_tat_tai_khoan_mau
 
         def worker():
             ds, loi = lay_nguoi_dung_mau()
@@ -226,18 +225,10 @@ class ThanhVienDuAnDialog(tk.Toplevel):
                 if loi:
                     messagebox.showerror("Lỗi API", loi, parent=self)
                     return
-                tao = []
-                for muc in ds:
-                    mat_khau = secrets.token_urlsafe(9)
-                    try:
-                        self.ql.dang_ky(muc["ten_dang_nhap"], mat_khau, muc["ho_ten"], muc["email"])
-                        self.ql.them_thanh_vien_du_an(self.du_an, muc["ten_dang_nhap"])
-                    except KanbanException:
-                        continue
-                    tao.append(f"{muc['ten_dang_nhap']}: {mat_khau}")
+                kq = ap_dung_tai_khoan_mau(self.ql, self.du_an, ds)
                 self.nguoi_dung = {nd.ten_dang_nhap: nd for nd in self.ql.lay_danh_sach_nguoi_dung()}
                 self._nap()
-                messagebox.showinfo("Tài khoản demo đã tạo", "\n".join(tao) if tao else "Không có tài khoản mới", parent=self)
+                messagebox.showinfo("Tài khoản demo", tom_tat_tai_khoan_mau(kq), parent=self)
             self.after(0, luu)
 
         threading.Thread(target=worker, daemon=True).start()
