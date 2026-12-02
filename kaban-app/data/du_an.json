@@ -350,7 +350,7 @@
     ],
     "NgayTao": "2026-10-07",
     "Nhom": {
-      "huy": []
+      "huy": ["quoc", "khoa", "phu"]
     },
     "ThanhVienDaRoi": []
   },
