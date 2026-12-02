@@ -14,6 +14,7 @@ Lưu ý: server tin tên người gửi do client khai báo, chỉ phù hợp đ
 import argparse
 import asyncio
 import json
+import logging
 import os
 from collections import defaultdict
 from datetime import datetime
@@ -106,8 +107,22 @@ class MayChuChat:
                 self.phong[phong].discard(ws)
 
 
+class _LocThamDoCong(logging.Filter):
+    """Ẩn traceback rác 'opening handshake failed' khi client chỉ mở TCP để kiểm tra cổng 8765."""
+
+    def filter(self, record):
+        if record.getMessage() == "opening handshake failed" and record.exc_info:
+            loi = record.exc_info[1]
+            if isinstance(getattr(loi, "__cause__", None), EOFError):
+                return False
+        return True
+
+
 async def chay_server(host="0.0.0.0", port=8765, may_chu=None, san_sang=None):
     """Chạy server tới khi bị hủy. `san_sang` (asyncio.Event) được set khi đã lắng nghe."""
+    ws_logger = logging.getLogger("websockets.server")
+    if not any(isinstance(f, _LocThamDoCong) for f in ws_logger.filters):
+        ws_logger.addFilter(_LocThamDoCong())
     may_chu = may_chu or MayChuChat()
     async with serve(may_chu.xu_ly, host, port, max_size=KICH_THUOC_TIN_TOI_DA) as server:
         logger.info(f"Server bình luận đang lắng nghe ws://{host}:{port}")
