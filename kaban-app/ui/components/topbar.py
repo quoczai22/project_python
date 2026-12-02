@@ -132,18 +132,20 @@ class TopbarComponent(tk.Frame):
             font=theme.FONT_NHO, anchor="w"
         ).pack(anchor="w")
 
+        # Tên và thời gian dự án nằm hàng riêng, rộng hết chiều ngang, để cụm nút bên phải không che mất
+        hang_ten = tk.Frame(self, bg=theme.MAU_NEN, padx=16)
+        hang_ten.pack(fill="x")
         self.lbl_ten_da = tk.Label(
-            ben_trai, text="Chưa có dự án nào",
+            hang_ten, text="Chưa có dự án nào",
             bg=theme.MAU_NEN, fg="#0f172a",
             font=theme.FONT_TIEU_DE, anchor="w"
         )
-        self.lbl_ten_da.pack(anchor="w", pady=(2, 0))
-
+        self.lbl_ten_da.pack(fill="x")
         self.lbl_thoi_gian_da = tk.Label(
-            ben_trai, text="", bg=theme.MAU_NEN, fg="#64748b",
-            font=theme.FONT_NHO, anchor="w"
+            hang_ten, text="", bg=theme.MAU_NEN, fg="#64748b",
+            font=theme.FONT_NHO_DAM, anchor="w"
         )
-        self.lbl_thoi_gian_da.pack(anchor="w", pady=(2, 0))
+        self.lbl_thoi_gian_da.pack(fill="x", pady=(0, 2))
 
         # 2. Thanh tìm kiếm và bộ lọc
         hang_loc = tk.Frame(self, bg=theme.MAU_NEN, padx=16, pady=4)
