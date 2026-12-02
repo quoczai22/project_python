@@ -69,6 +69,57 @@ class TestXuatBaoCaoVaNhatKy(unittest.TestCase):
         self.assertIn("DA-201", noi_dung)
         self.assertIn("DA-202", noi_dung)
 
+    def test_import_tu_backup_json_va_jsonl_khong_ghi_de(self):
+        from exceptions import KhongCoQuyenError
+        from services.nhap_backup import doc_cong_viec_tu_file_backup
+        da = self.ql.tao_du_an("DA-301", "Dự án khôi phục")
+        self.ql.dang_ky("mem", "123456", "Member", "mem@test.vn")
+        self.ql.them_thanh_vien_du_an(da, "mem")
+        self.ql.tao_cong_viec(da, {
+            "ma_cong_viec": "CV-001", "tieu_de": "Việc gốc đang chạy", "nguoi_phu_trach": "admin",
+            "ngay_bat_dau": date.today().isoformat(),
+            "ngay_ket_thuc": (date.today() + timedelta(days=3)).isoformat(),
+            "trang_thai": "Cần làm", "muc_uu_tien": "Cao", "nhan": "Backend",
+        })
+        self.ql.chuyen_trang_thai(da, "CV-001", "Đang làm")
+        self.ql.tao_cong_viec(da, {
+            "ma_cong_viec": "CV-002", "tieu_de": "Việc sẽ bị hủy", "nguoi_phu_trach": "admin",
+            "ngay_bat_dau": date.today().isoformat(),
+            "ngay_ket_thuc": (date.today() + timedelta(days=3)).isoformat(),
+            "trang_thai": "Cần làm", "muc_uu_tien": "Thấp", "nhan": "Backend",
+        })
+        # Hủy CV-002 -> ghi vào viec_chua_hoan_thanh.jsonl; rồi giả lập CV-002 bị mất khỏi du_an
+        self.ql.huy_cong_viec(da, "CV-002", "Hủy tạm")
+        f_bk_json = os.path.join(self.tmp.name, "du_an_backup.json")
+        self.ql.bo_luu_tru.ghi_json(f_bk_json, [da.to_dict()])
+        da.xoa_cong_viec("CV-002")
+        self.assertIsNone(da.tim_cong_viec_theo_ma("CV-002"))
+
+        # Thành viên thường bị chặn import từ backup
+        self.ql.dang_nhap("mem", "123456")
+        ds_jsonl = doc_cong_viec_tu_file_backup(self.ql.bo_luu_tru.ten_file_viec_chua_hoan_thanh)
+        with self.assertRaises(KhongCoQuyenError):
+            self.ql.nhap_cong_viec_tu_backup(da, [m["cong_viec"] for m in ds_jsonl])
+
+        # Admin import CV-002 từ .jsonl -> khôi phục về Cần làm, giữ nguyên CV-001
+        self.ql.dang_nhap("admin", "123456")
+        kq1 = self.ql.nhap_cong_viec_tu_backup(da, [m["cong_viec"] for m in ds_jsonl], cap_ma_moi_neu_trung=False)
+        self.assertEqual((kq1["them"], kq1["bo_qua_trung"]), (1, 0))
+        cv2 = da.tim_cong_viec_theo_ma("CV-002")
+        self.assertIsNotNone(cv2)
+        self.assertEqual(cv2.trang_thai, "Cần làm")
+
+        # Import từ file backup JSON có cả CV-001 (trùng): chế độ bỏ qua không ghi đè, chế độ cấp mã mới sinh CV-003
+        ds_json = doc_cong_viec_tu_file_backup(f_bk_json)
+        kq2 = self.ql.nhap_cong_viec_tu_backup(da, [m["cong_viec"] for m in ds_json], cap_ma_moi_neu_trung=False)
+        self.assertEqual((kq2["them"], kq2["bo_qua_trung"]), (0, 2))
+        self.assertEqual(da.tim_cong_viec_theo_ma("CV-001").tieu_de, "Việc gốc đang chạy")
+
+        kq3 = self.ql.nhap_cong_viec_tu_backup(da, [ds_json[0]["cong_viec"]], cap_ma_moi_neu_trung=True)
+        self.assertEqual(kq3["them"], 1)
+        self.assertEqual(kq3["ma_da_them"], ["CV-003"])
+        self.assertEqual(da.tim_cong_viec_theo_ma("CV-001").tieu_de, "Việc gốc đang chạy")
+
 
 if __name__ == "__main__":
     unittest.main()

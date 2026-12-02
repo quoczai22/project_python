@@ -19,6 +19,7 @@ from ui.dialogs.quy_trinh_dialog import (
     danh_dau_chua_hoan_thanh_popup, nhap_tu_api_popup,
     xuat_nhat_ky_popup, xuat_tat_ca_du_an_popup
 )
+from ui.dialogs.nhap_backup_dialog import NhapBackupDialog
 from ui.main_window_hanh_dong import HanhDongMainWindowMixin
 
 class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
@@ -64,7 +65,9 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             "xuat_tat_ca_du_an": lambda: xuat_tat_ca_du_an_popup(self, self.ql),
             "xoa_du_an": self.xoa_du_an_hien_tai,
             "them_cong_viec": self.them_cong_viec, "tim_toan_bo": self.mo_tim_kiem_toan_bo,
-            "nhap_tu_api": self.nhap_tu_api, "mo_thong_ke": self.mo_thong_ke,
+            "nhap_tu_api": self.nhap_tu_api,
+            "nhap_tu_backup": lambda: NhapBackupDialog(self, self.ql, self.du_an, khi_xong=self.ve_lai) if self.du_an else None,
+            "mo_thong_ke": self.mo_thong_ke,
             "quy_trinh": self.mo_quy_trinh,
             "sao_chep_the": self.SaoChepTheDangChon, "chuyen_the_du_an": self.ChuyenTheDangChon,
             "luu_tru_du_an": self.LuuTruDuAnHienTai, "du_an_luu_tru": self.MoDuAnLuuTru

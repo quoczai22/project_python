@@ -271,6 +271,10 @@ class QuanLyKanban:
     def khoi_phuc_cong_viec(self, du_an, ma_cong_viec):
         return self.quy_trinh.khoi_phuc_cong_viec(du_an, ma_cong_viec)
 
+    def nhap_cong_viec_tu_backup(self, du_an, danh_sach_cv_dict, cap_ma_moi_neu_trung=True):
+        from services.nhap_backup import nhap_cong_viec_tu_backup as _nhap_bk
+        return _nhap_bk(self, du_an, danh_sach_cv_dict, cap_ma_moi_neu_trung=cap_ma_moi_neu_trung)
+
     def duyet_cong_viec(self, du_an, ma_cong_viec, chap_nhan=True):
         congViec = self.quy_trinh.duyet_cong_viec(du_an, ma_cong_viec, chap_nhan)
         self.thong_bao.SauKhiDuyetCongViec(du_an, congViec, chap_nhan)

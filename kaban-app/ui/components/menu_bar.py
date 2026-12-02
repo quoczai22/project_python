@@ -42,6 +42,7 @@ class AppMenuBar(tk.Menu):
                 ("Thêm công việc mới...", self.cb.get("them_cong_viec")),
                 ("Tìm kiếm mọi dự án...", self.cb.get("tim_toan_bo")),
                 ("Lấy mẫu từ API...", self.cb.get("nhap_tu_api")),
+                ("Nhập / Khôi phục từ Backup...", self.cb.get("nhap_tu_backup")),
                 ("Duyệt và khôi phục...", self.cb.get("quy_trinh")),
                 ("Sao chép thẻ đang chọn...", self.cb.get("sao_chep_the")),
                 ("Chuyển thẻ sang dự án khác...", self.cb.get("chuyen_the_du_an")),
