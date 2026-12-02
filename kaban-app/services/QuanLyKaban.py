@@ -145,8 +145,18 @@ class QuanLyKanban:
         if nd.vai_tro != "truong_nhom":
             ds[ds.index(nd)] = TruongNhom(nd.ten_dang_nhap, nd._mat_khau, nd.ho_ten, nd.email, da_bam=True)
             self.bo_luu_tru.ghi_danh_sach_thanh_vien(ds)
+        # Người vừa lên Leader không còn là thành viên nhóm của Leader khác,
+        # nếu không Leader cũ vẫn duyệt được việc của người ngang hàng mình.
+        nhom_cu = {k: list(v) for k, v in du_an.nhom.items()}
+        for leader, ds_tv in du_an.nhom.items():
+            if leader != ten_dang_nhap and ten_dang_nhap in ds_tv:
+                ds_tv.remove(ten_dang_nhap)
         du_an.nhom.setdefault(ten_dang_nhap, [])
-        self.du_an_service.luu_du_lieu()
+        try:
+            self.du_an_service.luu_du_lieu()
+        except Exception:
+            du_an.nhom = nhom_cu  # ROLLBACK
+            raise
         self.bo_luu_tru.ghi_nhat_ky({"hanh_dong": "cap_leader", "ma_du_an": du_an.ma_du_an,
                                      "ten_dang_nhap": self.nguoi_dung_hien_tai.ten_dang_nhap,
                                      "thanh_vien": ten_dang_nhap})

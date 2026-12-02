@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, timedelta
 
 from services.QuanLyKaban import QuanLyKanban
@@ -487,6 +488,29 @@ class TestQuyTrinh(unittest.TestCase):
                 self.ql.yeu_cau_sua_thong_tin(ho_ten, email)
         self.ql.dang_nhap("admin", "123456")
         self.assertEqual(self.ql.lay_danh_sach_yeu_cau_sua_thong_tin(), [])
+
+    def test_cap_leader_go_khoi_nhom_cu(self):
+        self.assertIn("worker", self.da.nhom["lead"])
+        self.ql.cap_quyen_truong_nhom(self.da, "worker")
+        self.assertNotIn("worker", self.da.nhom["lead"])
+        self.assertEqual(self.da.nhom["worker"], [])
+        ql2 = QuanLyKanban(os.path.join(self.tmp.name, "du_an.json"),
+                           os.path.join(self.tmp.name, "users.json"))
+        da2 = ql2.tim_du_an_theo_ma("DA-999")
+        self.assertNotIn("worker", da2.nhom["lead"])
+        self.assertIn("worker", da2.nhom)
+        self.ql.dang_nhap("worker", "123456")
+        cv = self.tao("CV-050", nguoi="worker")
+        self.ql.dang_nhap("lead", "123456")
+        with self.assertRaises(KhongCoQuyenError):
+            self.ql.duyet_cong_viec(self.da, cv.ma_cong_viec)
+
+    def test_cap_leader_loi_luu_thi_rollback_nhom(self):
+        with mock.patch.object(self.ql.du_an_service, "luu_du_lieu", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                self.ql.cap_quyen_truong_nhom(self.da, "worker")
+        self.assertIn("worker", self.da.nhom["lead"])
+        self.assertNotIn("worker", self.da.nhom)
 
 
 if __name__ == "__main__":
