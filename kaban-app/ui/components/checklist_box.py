@@ -1,9 +1,10 @@
-"""ChecklistBoxComponent: danh sách việc con trong thẻ (thêm, đánh dấu xong, xóa).
+"""ChecklistBoxComponent: danh sách việc con trong thẻ (thêm, sửa, đánh dấu xong, xóa).
 
-Mọi thay đổi đi qua QuanLyKanban (ThemMucChecklist / DanhDauMucChecklist / XoaMucChecklist)
+Mọi thay đổi đi qua QuanLyKanban (ThemMucChecklist / DanhDauMucChecklist / SuaMucChecklist / XoaMucChecklist)
 nên quyền, trạng thái khóa và Rollback do tầng service xử lý.
 """
 import tkinter as tk
+from tkinter import simpledialog
 import customtkinter as ctk
 
 from ui.styles import theme
@@ -61,13 +62,16 @@ class ChecklistBoxComponent(ctk.CTkFrame):
         self.entMucMoi.bind("<Return>", lambda _e: self.ThemMuc())
         self.btnXoa = theme.tao_nut_phu(hangNhap, text="Xóa mục", command=self.XoaMucDangChon, width=80, height=28)
         self.btnXoa.pack(side="right", padx=(6, 0))
+        self.btnSua = theme.tao_nut_phu(hangNhap, text="Sửa nội dung", command=self.SuaMucDangChon,
+                                        width=108, height=28)
+        self.btnSua.pack(side="right", padx=(6, 0))
         self.btnDanhDau = theme.tao_nut_phu(hangNhap, text="Xong / Chưa", command=self.DaoTrangThaiMucDangChon,
                                             width=96, height=28)
         self.btnDanhDau.pack(side="right", padx=(6, 0))
         self.btnThem = theme.tao_nut_chinh(hangNhap, text="Thêm", command=self.ThemMuc, width=64, height=28)
         self.btnThem.pack(side="right", padx=(6, 0))
         if not self.coQuyenSua:
-            for widget in (self.entMucMoi, self.btnThem, self.btnDanhDau, self.btnXoa):
+            for widget in (self.entMucMoi, self.btnThem, self.btnDanhDau, self.btnSua, self.btnXoa):
                 widget.configure(state="disabled")
 
     def VeLai(self):
@@ -106,6 +110,29 @@ class ChecklistBoxComponent(ctk.CTkFrame):
         if self._ThucHien(lambda: self.ql.DanhDauMucChecklist(
                 self.duAn, self.congViec.ma_cong_viec, muc["MaMuc"], not muc["DaXong"])):
             self.lstMuc.selection_set(viTri)
+
+    def SuaMucDangChon(self):
+        muc = self._MucDangChon()
+        if muc is None or not self.coQuyenSua:
+            return
+        viTri = self.lstMuc.curselection()[0]
+        maMuc = muc["MaMuc"]
+        noiDungCu = muc["NoiDung"]
+        noiDungMoi = simpledialog.askstring(
+            "Sửa nội dung",
+            "Nội dung mới của mục checklist:",
+            initialvalue=noiDungCu,
+            parent=self.winfo_toplevel(),
+        )
+        if noiDungMoi is None:
+            return
+        noiDungSach = noiDungMoi.strip()
+        if not noiDungSach or noiDungSach == noiDungCu:
+            return
+        if self._ThucHien(lambda: self.ql.SuaMucChecklist(
+                self.duAn, self.congViec.ma_cong_viec, maMuc, noiDungMoi)):
+            if viTri < self.lstMuc.size():
+                self.lstMuc.selection_set(viTri)
 
     def XoaMucDangChon(self):
         muc = self._MucDangChon()
