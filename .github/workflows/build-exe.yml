@@ -109,8 +109,12 @@ jobs:
           Copy-Item "kaban-app/start_lan_client.bat" -Destination "dist_package/start_lan_client.bat"
           Copy-Item "kaban-app/DONG_BO_TOAN_UNG_DUNG.md" -Destination "dist_package/DONG_BO_TOAN_UNG_DUNG.md"
           cd kaban-app
-          python tools/tao_du_lieu_demo_lan.py "../dist_package/server_data_demo"
+          python tools/tao_du_lieu_demo_day_du.py "../dist_package/server_data_demo"
           cd ..
+          if (!(Test-Path "dist_package/server_data_demo/du_an.json") -or (Get-Item "dist_package/server_data_demo/du_an.json").Length -le 1000 -or !(Test-Path "dist_package/server_data_demo/du_lieu_moc.json")) {
+            Write-Error "Du lieu demo khong hop le: du_an.json phai lon hon 1000 byte va phai co du_lieu_moc.json"
+            exit 1
+          }
           if (Test-Path "deliverables/KanbanApp_Windows/KanbanApp/HUONG_DAN_CHAY.txt") {
             Copy-Item "deliverables/KanbanApp_Windows/KanbanApp/HUONG_DAN_CHAY.txt" -Destination "dist_package/HUONG_DAN_CHAY.txt"
           }
