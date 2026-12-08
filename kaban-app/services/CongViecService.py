@@ -9,6 +9,8 @@ from exceptions import (
     LoiLuuTruError
 )
 from logger import logger
+from config import TIEU_DE_VIEC_TOI_DA, MO_TA_VIEC_TOI_DA, BINH_LUAN_TOI_DA
+from services.kiem_tra_dau_vao import kiem_tra_do_dai
 
 # Trạng thái không được đặt trực tiếp khi tạo mới hoặc sửa: phải đi qua QuyTrinhService (có lý do, nhật ký).
 TRANG_THAI_CHI_QUA_QUY_TRINH = ("Chưa hoàn thành", "Đã hủy")
@@ -50,6 +52,8 @@ class CongViecService:
         nguoi_phu_trach = du_lieu.get("nguoi_phu_trach", du_lieu.get("NguoiPhuTrach"))
         ngay_bat_dau = du_lieu.get("ngay_bat_dau", du_lieu.get("NgayBatDau"))
         ngay_ket_thuc = du_lieu.get("ngay_ket_thuc", du_lieu.get("NgayKetThuc"))
+        kiem_tra_do_dai(tieu_de, TIEU_DE_VIEC_TOI_DA, "Tiêu đề công việc", "tieu_de")
+        kiem_tra_do_dai(mo_ta, MO_TA_VIEC_TOI_DA, "Mô tả công việc", "mo_ta")
         trang_thai = du_lieu.get("trang_thai", du_lieu.get("TrangThai", "Cần làm"))
         muc_uu_tien = du_lieu.get("muc_uu_tien", du_lieu.get("MucUuTien", "Trung bình"))
         nhan = du_lieu.get("nhan", du_lieu.get("Nhan", "Backend"))
@@ -142,6 +146,10 @@ class CongViecService:
                         "Không được đổi trạng thái qua chức năng sửa công việc; "
                         "hãy kéo thả cột hoặc dùng chức năng quy trình tương ứng")
                 del du_lieu_moi[khoa]
+        kiem_tra_do_dai(du_lieu_moi.get("tieu_de", du_lieu_moi.get("TieuDe")),
+                        TIEU_DE_VIEC_TOI_DA, "Tiêu đề công việc", "tieu_de")
+        kiem_tra_do_dai(du_lieu_moi.get("mo_ta", du_lieu_moi.get("MoTa")),
+                        MO_TA_VIEC_TOI_DA, "Mô tả công việc", "mo_ta")
         nd = self.xac_thuc_service.nguoi_dung_hien_tai
         moi = du_lieu_moi.get("nguoi_phu_trach", du_lieu_moi.get("NguoiPhuTrach", cv.nguoi_phu_trach))
         if nd.vai_tro == "thanh_vien" and moi != nd.ten_dang_nhap:
@@ -252,6 +260,7 @@ class CongViecService:
                 loai_tai_nguyen="CongViec",
                 khoa_tim_kiem=ma_cong_viec
             )
+        kiem_tra_do_dai(noi_dung, BINH_LUAN_TOI_DA, "Nội dung bình luận", "noi_dung")
 
         nguoi_gui = getattr(self.xac_thuc_service.nguoi_dung_hien_tai, "ten_dang_nhap", "")
         bl = BinhLuan(nguoi_gui=nguoi_gui, noi_dung=noi_dung)

@@ -1,6 +1,8 @@
 from models.DuAn import DuAn
 from exceptions import XungDotDuLieuError, KhongTimThayError, LoiLuuTruError, KhongCoQuyenError, DuLieuKhongHopLeError
 from logger import logger
+from config import TEN_DU_AN_TOI_DA
+from services.kiem_tra_dau_vao import kiem_tra_do_dai
 
 
 class DuAnService:
@@ -40,7 +42,17 @@ class DuAnService:
 
     def tao_du_an(self, ma_du_an: str, ten_du_an: str, danh_sach_cot=None,
                   ngay_bat_dau=None, han_ket_thuc=None):
-        """Tạo mới một dự án, ném ngoại lệ nếu trùng mã hoặc lưu thất bại (kèm Rollback)."""
+        """Tạo mới một dự án, ném ngoại lệ nếu trùng mã hoặc lưu thất bại (kèm Rollback).
+
+        Chỉ Quản trị viên được tạo dự án (kiểm tra ở tầng service để chế độ cục bộ cũng bị chặn).
+        """
+        if self.xac_thuc_service is not None:
+            nguoi_dung = self.xac_thuc_service.nguoi_dung_hien_tai
+            if nguoi_dung is None or nguoi_dung.vai_tro != "quan_tri":
+                raise KhongCoQuyenError(
+                    "Chỉ quản trị viên được tạo dự án",
+                    nguoi_dung=getattr(nguoi_dung, "ten_dang_nhap", None), hanh_dong="TAO_DU_AN")
+        kiem_tra_do_dai(ten_du_an, TEN_DU_AN_TOI_DA, "Tên dự án", "ten_du_an")
         if self.tim_du_an_theo_ma(ma_du_an) is not None:
             raise XungDotDuLieuError(
                 f"Mã dự án '{ma_du_an}' đã tồn tại trong hệ thống",

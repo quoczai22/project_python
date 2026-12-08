@@ -15,6 +15,8 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from config import (LAN_CUA_SO_SAI_GIAY, LAN_SO_LAN_SAI_MOI_IP_TOI_DA, LAN_SO_LAN_SAI_TOI_DA,
+                    LAN_THOI_GIAN_KHOA_GIAY)
 from exceptions import KanbanException
 from services.QuanLyKaban import QuanLyKanban
 
@@ -35,6 +37,9 @@ class MayChuKanban(HTTPServer):
             if not os.path.isfile(duong_dan):
                 raise FileNotFoundError(f"Thiếu dữ liệu server: {duong_dan}")
         self.phien = {}  # token -> (tên đăng nhập, thời điểm hết hạn)
+        self.dong_ho = time.time  # tách riêng để kiểm thử thay đổi thời gian
+        self._dang_nhap_sai = {}  # khóa -> {"lan": [thời điểm sai], "khoa_den": thời điểm}
+        self._khoa_dang_nhap = threading.Lock()
         self.ma_may_chu = secrets.token_hex(8)
         self.so_thu_tu = 0
         self.su_kien = []
@@ -43,6 +48,44 @@ class MayChuKanban(HTTPServer):
         self._ws_clients = {}
         self._ws_stop = None
         super().__init__(dia_chi, XuLyKanban)
+
+    # ---- Chống dò mật khẩu: khóa tạm theo (IP, tài khoản) và theo tổng số lần sai của IP ----
+    @staticmethod
+    def _cac_khoa_dang_nhap(ip, ten):
+        ten = str(ten if ten is not None else "")[:64].lower()
+        return (("tk", ip, ten), ("ip", ip, None))
+
+    def giay_con_khoa_dang_nhap(self, ip, ten):
+        """Số giây còn bị khóa (0 nếu được phép thử đăng nhập)."""
+        bay_gio = self.dong_ho()
+        with self._khoa_dang_nhap:
+            con_lai = 0
+            for khoa in self._cac_khoa_dang_nhap(ip, ten):
+                muc = self._dang_nhap_sai.get(khoa)
+                if muc and muc["khoa_den"] > bay_gio:
+                    con_lai = max(con_lai, int(muc["khoa_den"] - bay_gio) + 1)
+            return con_lai
+
+    def ghi_dang_nhap_sai(self, ip, ten):
+        bay_gio = self.dong_ho()
+        gioi_han = {"tk": LAN_SO_LAN_SAI_TOI_DA, "ip": LAN_SO_LAN_SAI_MOI_IP_TOI_DA}
+        with self._khoa_dang_nhap:
+            if len(self._dang_nhap_sai) > 5000:  # dọn mục đã hết hạn, tránh phình bộ nhớ khi bị quét tên
+                for khoa in [k for k, m in self._dang_nhap_sai.items()
+                             if m["khoa_den"] <= bay_gio and not any(
+                                 t > bay_gio - LAN_CUA_SO_SAI_GIAY for t in m["lan"])]:
+                    del self._dang_nhap_sai[khoa]
+            for khoa in self._cac_khoa_dang_nhap(ip, ten):
+                muc = self._dang_nhap_sai.setdefault(khoa, {"lan": [], "khoa_den": 0})
+                muc["lan"] = [t for t in muc["lan"] if t > bay_gio - LAN_CUA_SO_SAI_GIAY] + [bay_gio]
+                if len(muc["lan"]) >= gioi_han[khoa[0]]:
+                    muc["khoa_den"] = bay_gio + LAN_THOI_GIAN_KHOA_GIAY
+                    muc["lan"] = []
+
+    def xoa_dang_nhap_sai(self, ip, ten):
+        """Đăng nhập đúng: xóa bộ đếm của (IP, tài khoản); bộ đếm theo IP vẫn giữ."""
+        with self._khoa_dang_nhap:
+            self._dang_nhap_sai.pop(self._cac_khoa_dang_nhap(ip, ten)[0], None)
 
     def ghi_su_kien(self, ma_du_an, tai_nguyen, thay_doi, ma_doi_tuong):
         """Chỉ gọi sau khi service đã lưu thành công."""
@@ -154,9 +197,11 @@ class XuLyKanban(BaseHTTPRequestHandler):
         # Không ghi Authorization hoặc nội dung mật khẩu vào log.
         print("[LAN] " + fmt % args)
 
-    def _tra(self, ma, du_lieu):
+    def _tra(self, ma, du_lieu, them_header=None):
         noi_dung = json.dumps(du_lieu, ensure_ascii=False).encode("utf-8")
         self.send_response(ma)
+        for ten_header, gia_tri in (them_header or {}).items():
+            self.send_header(ten_header, str(gia_tri))
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(noi_dung)))
         self.send_header("Cache-Control", "no-store")
@@ -266,11 +311,19 @@ class XuLyKanban(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError) as loi:
             return self._tra(400, {"loi": str(loi)})
         if duong_dan == "/api/v1/login":
+            ip, ten = self.client_address[0], du_lieu.get("ten_dang_nhap")
+            cho = self.server.giay_con_khoa_dang_nhap(ip, ten)
+            if cho > 0:  # đang bị khóa: không kiểm tra mật khẩu, kể cả khi mật khẩu đúng
+                return self._tra(429, {"loi": f"Đăng nhập sai quá nhiều lần. Thử lại sau {cho} giây",
+                                       "ma_loi": "TOO_MANY_ATTEMPTS", "thu_lai_sau_giay": cho},
+                                 {"Retry-After": cho})
             try:
                 ql = self.server.tao_quan_ly()
-                nguoi = ql.dang_nhap(du_lieu.get("ten_dang_nhap"), du_lieu.get("mat_khau"))
+                nguoi = ql.dang_nhap(ten, du_lieu.get("mat_khau"))
             except (KanbanException, TypeError, ValueError):
+                self.server.ghi_dang_nhap_sai(ip, ten)
                 return self._tra(401, {"loi": "Tài khoản hoặc mật khẩu không đúng"})
+            self.server.xoa_dang_nhap_sai(ip, ten)
             token = secrets.token_urlsafe(32)
             self.server.phien[token] = (nguoi.ten_dang_nhap, time.time() + THOI_HAN_PHIEN)
             return self._tra(200, {"token": token, "vai_tro": nguoi.vai_tro,
