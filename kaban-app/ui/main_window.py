@@ -79,9 +79,9 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         """Tạo menu bar chuẩn phía trên cửa sổ thông qua AppMenuBar component."""
         self.menubar = AppMenuBar(self, {
             "thong_tin_ca_nhan": lambda: ThongTinCaNhanDialog(self, self.ql, khi_xong=self.ve_lai),
-            "duyet_sua_thong_tin": lambda: DuyetSuaThongTinDialog(self, self.ql, khi_xong=self.ve_lai),
+            "duyet_sua_thong_tin": self._mo_yeu_cau_sua_thong_tin,
             "xuat_nhat_ky": lambda: xuat_nhat_ky_popup(self, self.ql),
-            "doi_mat_khau": self.doi_mat_khau, "dang_xuat": self.dang_xuat, "thoat": self.destroy,
+            "doi_mat_khau": self.doi_mat_khau, "dang_xuat": self.dang_xuat, "thoat": self._khi_dong_cua_so,
             "tao_du_an": self.tao_du_an, "quan_ly_thanh_vien": self.quan_ly_thanh_vien,
             "sua_thoi_gian_du_an": self.sua_thoi_gian_du_an,
             "xuat_bao_cao": self.xuat_bao_cao,
@@ -463,6 +463,14 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             self.tree_ds.selection_set(row_id)
             self._khi_chon_dong_ds()
             if self.cv_dang_chon: self.hien_menu(self.cv_dang_chon, event)
+
+    def _mo_yeu_cau_sua_thong_tin(self):
+        """Ai cũng được gửi yêu cầu sửa thông tin của mình; chỉ Admin mới thấy màn hình duyệt."""
+        nd = self.ql.nguoi_dung_hien_tai
+        if nd and nd.vai_tro == "quan_tri":
+            DuyetSuaThongTinDialog(self, self.ql, khi_xong=self.ve_lai)
+        else:
+            ThongTinCaNhanDialog(self, self.ql, khi_xong=self.ve_lai)
 
     def dang_xuat(self):
         self.ql.dang_xuat()
