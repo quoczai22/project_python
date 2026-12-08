@@ -131,6 +131,7 @@ def xuat_tat_ca_du_an_popup(parent, ql):
 def yeu_cau_mo_lai_popup(parent, ql, du_an, cv):
     """Mở hộp thoại gửi yêu cầu mở lại công việc đã hoàn thành."""
     if not du_an or not cv:
+        messagebox.showinfo("Chưa chọn", "Hãy chọn một công việc trước (bấm vào thẻ rồi chuột phải).", parent=parent)
         return
     ly_do = simpledialog.askstring("Mở lại", "Lý do mở lại công việc:", parent=parent)
     if ly_do is None:
@@ -146,6 +147,7 @@ def yeu_cau_mo_lai_popup(parent, ql, du_an, cv):
 def yeu_cau_gia_han_popup(parent, ql, du_an, cv):
     """Mở hộp thoại gửi yêu cầu gia hạn công việc quá hạn."""
     if not du_an or not cv:
+        messagebox.showinfo("Chưa chọn", "Hãy chọn một công việc trước (bấm vào thẻ rồi chuột phải).", parent=parent)
         return
     han = simpledialog.askstring("Gia hạn", "Hạn mới (YYYY-MM-DD):", parent=parent)
     if han is None:

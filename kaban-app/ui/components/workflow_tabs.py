@@ -87,6 +87,8 @@ def xac_dinh_loai_yeu_cau(cv):
         return "mo_lai"
     if cv.trang_thai == "Kiểm tra":
         return "hoan_thanh"
+    if getattr(cv, "yeu_cau_bi_tu_choi", None):
+        return "tu_choi"
     return None
 
 
@@ -96,6 +98,11 @@ def mo_ta_yeu_cau(cv, loai, ten_nguoi_map):
     if loai == "tao":
         return f"Tạo bởi {ten(cv.nguoi_tao)}"
     if loai == "tu_choi":
+        bi = getattr(cv, "yeu_cau_bi_tu_choi", None)
+        if bi and getattr(cv, "trang_thai_duyet", "da_duyet") == "da_duyet":
+            if bi.get("loai") == "gia_han":
+                return f"Gia hạn tới {bi.get('han_moi', '')} bị từ chối ({ten(bi.get('nguoi', ''))}): bấm 'Gửi lại' để gửi lại"
+            return f"Mở lại bị từ chối ({ten(bi.get('nguoi', ''))}): bấm 'Gửi lại' để gửi lại"
         return "Cần người tạo gửi lại"
     if loai == "gia_han":
         yc = cv.yeu_cau_gia_han
@@ -133,7 +140,7 @@ class TabChoDuyetComponent(_BangQuyTrinhBase):
     def _duyet(self):
         loai = self._loai_dang_chon()
         if loai == "tu_choi":
-            messagebox.showinfo("Bị từ chối", "Việc này đã bị từ chối. Người tạo cần sửa và bấm 'Gửi lại'.",
+            messagebox.showinfo("Bị từ chối", "Yêu cầu này đã bị từ chối. Người gửi yêu cầu có thể bấm 'Gửi lại'.",
                                 parent=self.winfo_toplevel())
             return
         ham = {
@@ -241,6 +248,7 @@ class TabChuaHoanThanhComponent(_BangQuyTrinhBase):
         cac_nut = (
             ("chinh", "Bàn giao / Sửa", self._ban_giao, 120),
             ("phu", "Xin gia hạn", self._xin_gia_han, 105),
+            ("phu", "Đánh dấu Chưa hoàn thành", self._danh_dau, 190),
             ("nguy_hiem", "Hủy công việc", self._huy_viec, 118),
         )
         super().__init__(master, cac_cot, cac_nut)
@@ -266,6 +274,13 @@ class TabChuaHoanThanhComponent(_BangQuyTrinhBase):
         if self.khi_xong:
             self.khi_xong()
 
+    def _danh_dau(self):
+        cv = self._chon_cv()
+        if not cv or not self.ql:
+            return
+        from ui.dialogs.quy_trinh_dialog import danh_dau_chua_hoan_thanh_popup
+        danh_dau_chua_hoan_thanh_popup(self.winfo_toplevel(), self.ql, self.du_an, cv, self.khi_xong)
+
     def _huy_viec(self):
         cv = self._chon_cv()
         if not cv:
@@ -283,14 +298,21 @@ class TabChuaHoanThanhComponent(_BangQuyTrinhBase):
             return
         dem = 0
         for cv in du_an.cong_viec:
-            if cv.trang_thai != "Chưa hoàn thành":
-                continue
             ten_tv = ten_nguoi_map.get(cv.nguoi_phu_trach, cv.nguoi_phu_trach)
-            nguoi_dd = ten_nguoi_map.get(cv.nguoi_danh_dau, cv.nguoi_danh_dau)
-            thoi_gian = (cv.thoi_gian_danh_dau or "")[:19].replace("T", " ")
-            mo_ta = f"{cv.ly_do_chua_hoan_thanh} ({thoi_gian})" if thoi_gian else cv.ly_do_chua_hoan_thanh
+            if cv.trang_thai == "Chưa hoàn thành":
+                nguoi_dd = ten_nguoi_map.get(cv.nguoi_danh_dau, cv.nguoi_danh_dau)
+                thoi_gian = (cv.thoi_gian_danh_dau or "")[:19].replace("T", " ")
+                mo_ta = f"{cv.ly_do_chua_hoan_thanh} ({thoi_gian})" if thoi_gian else cv.ly_do_chua_hoan_thanh
+                cot_truoc = cv.trang_thai_truoc or "Cần làm"
+            elif (cv.trang_thai not in ("Hoàn thành", "Đã hủy") and cv.da_qua_han()
+                    and getattr(cv, "trang_thai_duyet", "da_duyet") == "da_duyet"):
+                # Việc quá hạn chưa xong: hiện ở đây để xin gia hạn, bàn giao, hủy hoặc đánh dấu Chưa hoàn thành
+                nguoi_dd = "—"
+                mo_ta = f"Quá hạn {abs(cv.tinh_ngay_con_lai())} ngày (hạn {cv.ngay_ket_thuc}), chưa đánh dấu"
+                cot_truoc = cv.trang_thai
+            else:
+                continue
             self.tree.insert("", "end", iid=cv.ma_cong_viec,
-                             values=(cv.ma_cong_viec, cv.tieu_de, ten_tv,
-                                     cv.trang_thai_truoc or "Cần làm", nguoi_dd, mo_ta))
+                             values=(cv.ma_cong_viec, cv.tieu_de, ten_tv, cot_truoc, nguoi_dd, mo_ta))
             dem += 1
-        self.lbl_dem.configure(text=f"{dem} việc chưa hoàn thành")
+        self.lbl_dem.configure(text=f"{dem} việc chưa hoàn thành / quá hạn")

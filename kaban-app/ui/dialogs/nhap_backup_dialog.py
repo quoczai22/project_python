@@ -33,6 +33,7 @@ class NhapBackupDialog(tk.Toplevel):
         dau.pack(fill="x")
         theme.tao_nut_chinh(dau, text="Chọn file Backup (.json/.jsonl)", command=self._chon_file, width=215, height=34).pack(side="left")
         theme.tao_nut_phu(dau, text="Mở viec_chua_hoan_thanh.jsonl", command=self._mo_file_jsonl, width=215, height=34).pack(side="left", padx=8)
+        theme.tao_nut_phu(dau, text="Tạo bản sao lưu ngay", command=self._tao_ban_sao_luu, width=160, height=34).pack(side="left")
         self.lbl_nguon = tk.Label(dau, text="Chưa chọn file nguồn", bg=theme.MAU_THE, fg=theme.MAU_CHU_PHU, font=theme.FONT_NHO, anchor="w")
         self.lbl_nguon.pack(side="left", fill="x", expand=True, padx=(8, 0))
 
@@ -61,8 +62,26 @@ class NhapBackupDialog(tk.Toplevel):
         theme.tao_nut_phu(chan, text="Đóng", command=self.destroy, width=85, height=34).pack(side="right")
         theme.tao_nut_chinh(chan, text="Import đã chọn", command=self._import, width=135, height=34).pack(side="right", padx=(0, 8))
 
+    def _tao_ban_sao_luu(self, im_lang=False):
+        """Tạo bản sao lưu từ dữ liệu hiện tại (backup chỉ tự sinh khi có lần ghi thứ hai trở đi)."""
+        if hasattr(self.ql, "lan_client"):
+            messagebox.showinfo("Chế độ LAN", "Sao lưu nằm trên máy chủ (thư mục backup cạnh dữ liệu server).", parent=self)
+            return []
+        try:
+            ds = self.ql.tao_ban_sao_luu()
+        except KanbanException as err:
+            messagebox.showerror("Không sao lưu được", err.thong_diep, parent=self)
+            return []
+        if not im_lang:
+            messagebox.showinfo("Đã sao lưu", f"Đã có {len(ds)} bản sao lưu mới nhất trong data/backup.", parent=self)
+        return ds
+
     def _chon_file(self):
         thu_muc_bk = os.path.join(THU_MUC_DATA, TEN_THU_MUC_SAO_LUU)
+        if not (os.path.isdir(thu_muc_bk) and any(t.endswith(".json") for t in os.listdir(thu_muc_bk))):
+            if self._tao_ban_sao_luu(im_lang=True):
+                messagebox.showinfo("Đã tạo sao lưu", "Chưa có bản sao lưu nào nên đã tạo từ dữ liệu hiện tại "
+                                    "trong data/backup. Hãy chọn file vừa tạo.", parent=self)
         init_dir = thu_muc_bk if os.path.isdir(thu_muc_bk) else THU_MUC_DATA
         duong_dan = filedialog.askopenfilename(
             parent=self, title="Chọn file backup dự án hoặc file JSONL",

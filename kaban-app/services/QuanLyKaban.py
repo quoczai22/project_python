@@ -100,13 +100,26 @@ class QuanLyKanban:
         return self.xac_thuc.sua_thong_tin_nguoi_dung(self.bo_luu_tru, ten_dang_nhap, ho_ten, email)
 
     def yeu_cau_sua_thong_tin(self, ho_ten: str, email: str):
-        return self.xac_thuc.yeu_cau_sua_thong_tin(self.bo_luu_tru, ho_ten, email)
+        yeuCau = self.xac_thuc.yeu_cau_sua_thong_tin(self.bo_luu_tru, ho_ten, email)
+        self.thong_bao.SauKhiGuiYeuCauSuaThongTin(self.nguoi_dung_hien_tai)
+        return yeuCau
 
     def lay_danh_sach_yeu_cau_sua_thong_tin(self):
         return self.xac_thuc.lay_danh_sach_yeu_cau_sua_thong_tin(self.bo_luu_tru)
 
     def duyet_sua_thong_tin(self, ten_dang_nhap: str, chap_nhan: bool = True, ly_do: str = ""):
-        return self.xac_thuc.duyet_sua_thong_tin(self.bo_luu_tru, ten_dang_nhap, chap_nhan, ly_do)
+        nguoiDung = self.xac_thuc.duyet_sua_thong_tin(self.bo_luu_tru, ten_dang_nhap, chap_nhan, ly_do)
+        self.thong_bao.SauKhiDuyetSuaThongTin(nguoiDung, chap_nhan, ly_do)
+        return nguoiDung
+
+    def tao_ban_sao_luu(self):
+        """Tạo ngay bản sao lưu dự án và tài khoản vào data/backup (chỉ chế độ cục bộ). Trả về list đường dẫn."""
+        ket_qua = []
+        for ten_file in (self.bo_luu_tru.ten_file_du_an, self.bo_luu_tru.ten_file_du_lieu_moc):
+            duong_dan = self.bo_luu_tru.sao_luu(ten_file)
+            if duong_dan:
+                ket_qua.append(duong_dan)
+        return ket_qua
 
     # ==================== QUẢN LÝ DỰ ÁN ====================
     def lay_danh_sach_du_an(self):
@@ -304,7 +317,15 @@ class QuanLyKanban:
         return congViec
 
     def gui_lai_cong_viec(self, du_an, ma_cong_viec):
-        return self.quy_trinh.gui_lai_cong_viec(du_an, ma_cong_viec)
+        congViec = du_an.tim_cong_viec_theo_ma(ma_cong_viec) if du_an is not None else None
+        yeuCauCu = getattr(congViec, "yeu_cau_bi_tu_choi", None)
+        congViec = self.quy_trinh.gui_lai_cong_viec(du_an, ma_cong_viec)
+        if yeuCauCu:
+            tenLoai = "gia hạn" if yeuCauCu.get("loai") == "gia_han" else "mở lại"
+            self.thong_bao.SauKhiGuiYeuCau(du_an, congViec, f"{tenLoai} (gửi lại)")
+        elif congViec.trang_thai_duyet == "cho_duyet":
+            self.thong_bao.SauKhiTaoCongViec(du_an, congViec)
+        return congViec
 
     def duyet_hoan_thanh(self, du_an, ma_cong_viec, chap_nhan=True, ly_do=""):
         congViec = self.quy_trinh.duyet_hoan_thanh(du_an, ma_cong_viec, chap_nhan, ly_do)

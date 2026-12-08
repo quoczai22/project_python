@@ -43,6 +43,7 @@ class CongViec(ABC):
         self.trang_thai_truoc_huy = ""
         self.yeu_cau_mo_lai = None
         self.yeu_cau_gia_han = None
+        self.yeu_cau_bi_tu_choi = None  # yêu cầu gia hạn/mở lại bị từ chối, chờ người gửi bấm Gửi lại
         self.hoan_thanh_tre = False
         self.ly_do_tu_choi_hoan_thanh = ""
         self.ly_do_chua_hoan_thanh = ""
@@ -370,6 +371,7 @@ class CongViec(ABC):
             "TrangThaiTruocHuy": self.trang_thai_truoc_huy,
             "YeuCauMoLai": self.yeu_cau_mo_lai,
             "YeuCauGiaHan": self.yeu_cau_gia_han,
+            "YeuCauBiTuChoi": self.yeu_cau_bi_tu_choi,
             "HoanThanhTre": self.hoan_thanh_tre,
             "LyDoTuChoiHoanThanh": self.ly_do_tu_choi_hoan_thanh,
             "LyDoChuaHoanThanh": self.ly_do_chua_hoan_thanh,
@@ -434,6 +436,7 @@ class CongViec(ABC):
             ("trang_thai_truoc_huy", "TrangThaiTruocHuy", ""),
             ("yeu_cau_mo_lai", "YeuCauMoLai", None),
             ("yeu_cau_gia_han", "YeuCauGiaHan", None),
+            ("yeu_cau_bi_tu_choi", "YeuCauBiTuChoi", None),
             ("hoan_thanh_tre", "HoanThanhTre", False),
             ("ly_do_tu_choi_hoan_thanh", "LyDoTuChoiHoanThanh", ""),
             ("ly_do_chua_hoan_thanh", "LyDoChuaHoanThanh", ""),
