@@ -127,6 +127,38 @@ class DuAn:
         self._ngay_bat_dau = str(ngay_bat_dau)
         self._han_ket_thuc = han
 
+    def khoang_ngay_viec_sai(self, ngay_bat_dau=None, ngay_ket_thuc=None):
+        """Mô tả lỗi nếu ngày của việc nằm ngoài khoảng thời gian dự án; chuỗi rỗng nếu hợp lệ.
+
+        Ngày sai định dạng được bỏ qua ở đây (model công việc sẽ báo lỗi riêng).
+        Hạn dự án rỗng nghĩa là không giới hạn phía sau.
+        """
+        def _ngay(gia_tri):
+            try:
+                return date.fromisoformat(str(gia_tri))
+            except (TypeError, ValueError):
+                return None
+        bat_dau, ket_thuc = _ngay(ngay_bat_dau), _ngay(ngay_ket_thuc)
+        da_bat_dau = _ngay(self.ngay_bat_dau)
+        da_ket_thuc = _ngay(self.han_ket_thuc)
+        if bat_dau and da_bat_dau and bat_dau < da_bat_dau:
+            return (f"Ngày bắt đầu việc ({bat_dau.isoformat()}) trước ngày bắt đầu dự án "
+                    f"({da_bat_dau.isoformat()})")
+        if ket_thuc and da_ket_thuc and ket_thuc > da_ket_thuc:
+            return (f"Hạn của việc ({ket_thuc.isoformat()}) vượt quá hạn kết thúc dự án "
+                    f"({da_ket_thuc.isoformat()})")
+        if bat_dau and da_ket_thuc and bat_dau > da_ket_thuc:
+            return (f"Ngày bắt đầu việc ({bat_dau.isoformat()}) sau hạn kết thúc dự án "
+                    f"({da_ket_thuc.isoformat()})")
+        return ""
+
+    def kiem_tra_khoang_ngay_viec(self, ngay_bat_dau=None, ngay_ket_thuc=None):
+        """Ném DuLieuKhongHopLeError nếu ngày của việc nằm ngoài khoảng thời gian dự án."""
+        loi = self.khoang_ngay_viec_sai(ngay_bat_dau, ngay_ket_thuc)
+        if loi:
+            raise DuLieuKhongHopLeError(loi + ". Hãy chọn ngày trong khoảng thời gian dự án",
+                                        truong_loi="khoang_ngay", gia_tri=f"{ngay_bat_dau}..{ngay_ket_thuc}")
+
     def so_ngay_con_lai(self, hom_nay=None):
         """Số ngày còn lại tới hạn kết thúc (âm nếu đã quá hạn); None nếu chưa đặt hạn."""
         if not self.han_ket_thuc:

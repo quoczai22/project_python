@@ -70,6 +70,7 @@ class CongViecService:
                 "Hãy tạo ở 'Cần làm' rồi kéo/chuyển sang cột khác.",
                 truong_loi="trang_thai", gia_tri=trang_thai)
         self._kiem_tra_nguoi_phu_trach(du_an, nguoi_phu_trach)
+        du_an.kiem_tra_khoang_ngay_viec(ngay_bat_dau, ngay_ket_thuc)
 
         if la_cong_viec_khan or muc_uu_tien == "Khẩn":
             cv = CongViecKhan(
@@ -154,6 +155,11 @@ class CongViecService:
             raise KhongCoQuyenError("Không được sửa việc đã hủy")
         if moi != cv.nguoi_phu_trach:
             self._kiem_tra_nguoi_phu_trach(du_an, moi)
+        bat_dau_moi = du_lieu_moi.get("ngay_bat_dau", du_lieu_moi.get("NgayBatDau", cv.ngay_bat_dau))
+        if bat_dau_moi != cv.ngay_bat_dau or han_moi != cv.ngay_ket_thuc:
+            du_an.kiem_tra_khoang_ngay_viec(
+                bat_dau_moi if bat_dau_moi != cv.ngay_bat_dau else None,
+                han_moi if han_moi != cv.ngay_ket_thuc else None)
 
         snapshot_cu = cv.to_dict()
         cv.cap_nhat_cong_viec(du_lieu_moi)

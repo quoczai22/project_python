@@ -21,7 +21,7 @@ class TestThongBao(unittest.TestCase):
         for ten in ("lead", "worker", "worker2", "nguoingoai"):
             self.ql.dang_ky(ten, "123456", ten.title(), f"{ten}@test.vn")
         self.ql.dang_nhap("admin", "123456")
-        self.da = self.ql.tao_du_an("DA-951", "Dự án thông báo")
+        self.da = self.ql.tao_du_an("DA-951", "Dự án thông báo", ngay_bat_dau=(date.today() - timedelta(days=60)).isoformat(), han_ket_thuc=(date.today() + timedelta(days=60)).isoformat())
         for ten in ("lead", "worker", "worker2"):
             self.ql.them_thanh_vien_du_an(self.da, ten)
         self.ql.cap_quyen_truong_nhom(self.da, "lead")
