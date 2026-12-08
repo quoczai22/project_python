@@ -83,6 +83,8 @@ def nhap_cong_viec_tu_backup(ql, du_an, danh_sach_cv_dict: list, cap_ma_moi_neu_
     if nd.vai_tro != "quan_tri" and not la_leader:
         raise KhongCoQuyenError("Chỉ Quản trị viên hoặc Trưởng nhóm dự án mới được nhập công việc từ backup")
 
+    du_an.KiemTraChoPhepSua()  # dự án đã lưu trữ là chỉ đọc
+
     ma_hien_co = {cv.ma_cong_viec for cv in du_an.cong_viec}
     da_them = []
     bo_qua_trung = loi = 0

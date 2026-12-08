@@ -156,13 +156,13 @@ class QuyTrinhService:
         if cv.trang_thai == "Đã hủy":
             raise DuLieuKhongHopLeError("Không được gia hạn việc đã hủy")
         if (nd.ten_dang_nhap != cv.nguoi_phu_trach or not cv.da_qua_han() or
-                ngay <= date.today() or not ly_do.strip() or len(cv.lich_su_gia_han) >= 3):
+                ngay <= date.today() or not (ly_do or "").strip() or len(cv.lich_su_gia_han) >= 3):
             raise DuLieuKhongHopLeError("Gia hạn yêu cầu việc quá hạn, ngày tương lai, lý do và tối đa 3 lần")
         if cv.yeu_cau_gia_han:
             raise DuLieuKhongHopLeError("Yêu cầu gia hạn đang chờ duyệt")
         self._kiem_tra_han_trong_du_an(du_an, ngay)
         old = cv.to_dict()
-        cv.yeu_cau_gia_han = {"han_moi": han_moi, "ly_do": ly_do.strip(), "nguoi": nd.ten_dang_nhap}
+        cv.yeu_cau_gia_han = {"han_moi": han_moi, "ly_do": (ly_do or "").strip(), "nguoi": nd.ten_dang_nhap}
         cv.yeu_cau_bi_tu_choi = None
         return self._luu(du_an, cv, old, "yeu_cau_gia_han", han_moi)
 
@@ -232,7 +232,7 @@ class QuyTrinhService:
         if (nd.vai_tro != "quan_tri" and not
                 (nd.vai_tro == "truong_nhom" and cv.nguoi_phu_trach in du_an.nhom.get(nd.ten_dang_nhap, []))):
             raise KhongCoQuyenError("Không có quyền hủy công việc này")
-        if cv.trang_thai == "Đã hủy" or not ly_do.strip():
+        if cv.trang_thai == "Đã hủy" or not (ly_do or "").strip():
             raise DuLieuKhongHopLeError("Việc đã hủy hoặc thiếu lý do hủy")
         old = cv.to_dict()
         cv.trang_thai_truoc_huy = cv.trang_thai

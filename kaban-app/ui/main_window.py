@@ -414,12 +414,15 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         self.ve_lai()
 
     def _chen_cv_vi_tri(self, cv, cot, vi_tri, cung_cot=False):
-        luu = (lambda: self.ql.luu_thu_tu_cong_viec(self.du_an)) if hasattr(self.ql, "lan_client") else self.ql.du_an_service.luu_du_lieu
+        # Kiểm quyền và dự án lưu trữ TRƯỚC khi đổi thứ tự (chế độ cục bộ không qua facade khi lưu)
+        self.ql.kiem_tra_quyen_du_an(self.du_an, bat_loi=True)
+        self.du_an.KiemTraChoPhepSua()
+        luu =(lambda: self.ql.luu_thu_tu_cong_viec(self.du_an)) if hasattr(self.ql, "lan_client") else self.ql.du_an_service.luu_du_lieu
         chen_cong_viec(self.du_an, cv, cot, vi_tri, luu, cung_cot)
 
     def _sap_xep_trong_cot(self, cv, cot, vi_tri):
         try: self._chen_cv_vi_tri(cv, cot, vi_tri, cung_cot=True)
-        except LoiLuuTruError as loi:
+        except (LoiLuuTruError, KhongCoQuyenError) as loi:
             messagebox.showerror("Lỗi lưu thứ tự", loi.thong_diep, parent=self)
         self.ve_lai()
 
