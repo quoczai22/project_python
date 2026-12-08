@@ -25,6 +25,7 @@ LOAI_BINH_LUAN = "binh_luan"
 LOAI_CHO_DUYET = "cho_duyet"
 LOAI_KET_QUA_DUYET = "ket_qua_duyet"
 LOAI_TRANG_THAI = "trang_thai"
+LOAI_SUA_THONG_TIN = "sua_thong_tin"
 
 
 class ThongBaoService:
@@ -222,3 +223,15 @@ class ThongBaoService:
     def SauKhiDoiTrangThaiQuyTrinh(self, duAn, congViec, moTa):
         self.GuiThongBao([congViec.nguoi_phu_trach], LOAI_TRANG_THAI,
                          f"{self._TenViec(congViec)} {moTa}", duAn, congViec)
+
+    def SauKhiGuiYeuCauSuaThongTin(self, nguoiGui):
+        """Báo cho mọi Admin có yêu cầu sửa họ tên/email đang chờ duyệt."""
+        admin = [nd.ten_dang_nhap for nd in self.boLuuTru.doc_danh_sach_thanh_vien() if nd.vai_tro == "quan_tri"]
+        self.GuiThongBao(admin, LOAI_SUA_THONG_TIN,
+                         f"{nguoiGui.ten_dang_nhap} xin sửa thông tin cá nhân, đang chờ duyệt "
+                         "(menu Hệ thống → Yêu cầu sửa thông tin)")
+
+    def SauKhiDuyetSuaThongTin(self, nguoiDung, chapNhan, lyDo=""):
+        noiDung = ("Yêu cầu sửa thông tin của bạn đã được chấp nhận" if chapNhan
+                   else f"Yêu cầu sửa thông tin của bạn bị từ chối: {str(lyDo).strip()}")
+        self.GuiThongBao([nguoiDung.ten_dang_nhap], LOAI_KET_QUA_DUYET, noiDung)

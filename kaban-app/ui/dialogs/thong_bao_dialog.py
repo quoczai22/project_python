@@ -7,7 +7,7 @@ from ui.styles import theme
 
 TEN_LOAI = {
     "giao_viec": "Giao việc", "nhac_ten": "Nhắc tên", "binh_luan": "Bình luận",
-    "cho_duyet": "Chờ duyệt", "ket_qua_duyet": "Kết quả duyệt", "trang_thai": "Trạng thái",
+    "cho_duyet": "Chờ duyệt", "ket_qua_duyet": "Kết quả duyệt", "trang_thai": "Trạng thái", "sua_thong_tin": "Sửa thông tin",
 }
 
 
