@@ -438,8 +438,8 @@ class QuanLyKanban:
     def DanhDauMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str, daXong: bool = True):
         return self.mo_rong.DanhDauMucChecklist(duAn, maCongViec, maMuc, daXong)
 
-    def SuaMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str, noiDung: str):
-        return self.mo_rong.SuaMucChecklist(duAn, maCongViec, maMuc, noiDung)
+    def SuaMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str, noiDungMoi: str):
+        return self.mo_rong.SuaMucChecklist(duAn, maCongViec, maMuc, noiDungMoi)
 
     def XoaMucChecklist(self, duAn: DuAn, maCongViec: str, maMuc: str):
         return self.mo_rong.XoaMucChecklist(duAn, maCongViec, maMuc)

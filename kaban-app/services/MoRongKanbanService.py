@@ -84,10 +84,10 @@ class MoRongKanbanService:
         self._LuuChecklist(congViec, checklistCu, "Đánh dấu mục checklist")
         return muc
 
-    def SuaMucChecklist(self, duAn, maCongViec, maMuc, noiDung):
+    def SuaMucChecklist(self, duAn, maCongViec, maMuc, noiDungMoi):
         congViec = self._ChuanBiSuaChecklist(duAn, maCongViec)
         checklistCu = [dict(m) for m in congViec.checklist]
-        muc = congViec.SuaMucChecklist(maMuc, noiDung)
+        muc = congViec.SuaMucChecklist(maMuc, noiDungMoi)
         self._LuuChecklist(congViec, checklistCu, "Sửa mục checklist")
         return muc
 
