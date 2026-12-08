@@ -139,7 +139,9 @@ class NhapBackupDialog(tk.Toplevel):
             return
         messagebox.showinfo(
             "Import hoàn tất",
-            f"Đã thêm lại {kq['them']} công việc (bỏ qua trùng: {kq['bo_qua_trung']}, lỗi: {kq['loi']}).",
+            f"Đã thêm lại {kq['them']} công việc (bỏ qua trùng: {kq['bo_qua_trung']}, lỗi: {kq['loi']})."
+            + (f"\n\nLưu ý: {kq['ngoai_khoang']} việc có ngày nằm ngoài thời gian dự án, nên chỉnh lại ngày."
+               if kq.get("ngoai_khoang") else ""),
             parent=self
         )
         if self.khi_xong:

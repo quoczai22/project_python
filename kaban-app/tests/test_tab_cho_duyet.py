@@ -48,7 +48,7 @@ class TestTabChoDuyetHaiNut(unittest.TestCase):
         self.ql.dang_ky("lead", "123456", "Leader", "lead@test.vn")
         self.ql.dang_ky("worker", "123456", "Worker", "worker@test.vn")
         self.ql.dang_nhap("admin", "123456")
-        self.da = self.ql.tao_du_an("DA-998", "Tab chờ duyệt")
+        self.da = self.ql.tao_du_an("DA-998", "Tab chờ duyệt", ngay_bat_dau=(date.today() - timedelta(days=60)).isoformat(), han_ket_thuc=(date.today() + timedelta(days=60)).isoformat())
         self.ql.them_thanh_vien_du_an(self.da, "lead")
         self.ql.them_thanh_vien_du_an(self.da, "worker")
         self.ql.cap_quyen_truong_nhom(self.da, "lead")

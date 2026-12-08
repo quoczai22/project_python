@@ -139,6 +139,7 @@ def nhap_cong_viec_tu_backup(ql, du_an, danh_sach_cv_dict: list, cap_ma_moi_neu_
         })
 
     return {
+        "ngoai_khoang": sum(1 for c in da_them if du_an.khoang_ngay_viec_sai(c.ngay_bat_dau, c.ngay_ket_thuc)),
         "them": len(da_them),
         "bo_qua_trung": bo_qua_trung,
         "loi": loi,

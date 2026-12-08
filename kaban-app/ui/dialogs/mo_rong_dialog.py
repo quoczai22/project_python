@@ -75,7 +75,9 @@ def ChuyenTheSangDuAnPopup(parent, ql, duAn, congViec, veLaiCb=None):
         messagebox.showerror("Không chuyển được", loi.thong_diep, parent=parent)
         return
     doiMa = f" với mã mới {daChuyen.ma_cong_viec}" if daChuyen.ma_cong_viec != maCu else ""
-    messagebox.showinfo("Đã chuyển", f"Đã chuyển {maCu} sang {duAnDich.ma_du_an}{doiMa}.", parent=parent)
+    canhBao = duAnDich.khoang_ngay_viec_sai(daChuyen.ngay_bat_dau, daChuyen.ngay_ket_thuc)
+    canhBao = f"\n\nLưu ý: {canhBao}. Hãy chỉnh lại ngày của việc." if canhBao else ""
+    messagebox.showinfo("Đã chuyển", f"Đã chuyển {maCu} sang {duAnDich.ma_du_an}{doiMa}.{canhBao}", parent=parent)
     if veLaiCb:
         veLaiCb()
 

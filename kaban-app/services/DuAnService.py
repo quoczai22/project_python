@@ -65,6 +65,16 @@ class DuAnService:
         """Đổi ngày bắt đầu / hạn kết thúc của dự án; lưu lỗi thì khôi phục giá trị cũ (Rollback)."""
         cu = (du_an.ngay_bat_dau, du_an.han_ket_thuc)
         du_an.dat_thoi_gian(ngay_bat_dau, han_ket_thuc)
+        vi_pham = [cv.ma_cong_viec for cv in du_an.danh_sach_cong_viec
+                   if cv.trang_thai not in ("Đã hủy", "Hoàn thành", "Chưa hoàn thành")
+                   and du_an.khoang_ngay_viec_sai(cv.ngay_bat_dau, cv.ngay_ket_thuc)]
+        if vi_pham:
+            du_an.dat_thoi_gian(*cu)
+            hien = ", ".join(vi_pham[:5]) + (f" và {len(vi_pham) - 5} việc khác" if len(vi_pham) > 5 else "")
+            raise DuLieuKhongHopLeError(
+                f"Không thể đổi thời gian dự án: {len(vi_pham)} việc đang làm nằm ngoài khoảng mới ({hien}). "
+                "Hãy sửa hạn các việc này hoặc chọn khoảng rộng hơn",
+                truong_loi="han_ket_thuc", gia_tri=str(han_ket_thuc))
         try:
             self.luu_du_lieu()
         except Exception as err:

@@ -97,6 +97,14 @@ def nhap_todos_da_chon(ql, du_an, danh_sach, ids_duoc_chon=None,
     cot_dau_tien = "Cần làm" if "Cần làm" in du_an.danh_sach_cot else (
         du_an.danh_sach_cot[0] if du_an.danh_sach_cot else "Cần làm"
     )
+    # Ngày của việc nhập từ API phải nằm trong khoảng dự án: bắt đầu không trước ngày bắt đầu dự án,
+    # hạn (mặc định +7 ngày) bị co lại cho khớp hạn dự án. Dự án đã hết hạn thì việc bị tính vào "loi".
+    bat_dau = hom_nay
+    if du_an.ngay_bat_dau and du_an.ngay_bat_dau > hom_nay.isoformat():
+        bat_dau = date.fromisoformat(du_an.ngay_bat_dau)
+    ket_thuc = bat_dau + timedelta(days=7)
+    if du_an.han_ket_thuc and du_an.han_ket_thuc < ket_thuc.isoformat():
+        ket_thuc = date.fromisoformat(du_an.han_ket_thuc)
     for todo in danh_sach:
         the_nguon = f"[API#{todo['id']}]"
         if any(the_nguon in (cv.mo_ta or "") for cv in du_an.cong_viec):
@@ -108,8 +116,8 @@ def nhap_todos_da_chon(ql, du_an, danh_sach, ids_duoc_chon=None,
             "mo_ta": (f"Nhập từ DummyJSON API {the_nguon}. "
                       f"Trạng thái nguồn: {'đã hoàn thành' if todo['hoan_thanh'] else 'chưa hoàn thành'}"),
             "nguoi_phu_trach": nguoi,
-            "ngay_bat_dau": hom_nay.isoformat(),
-            "ngay_ket_thuc": (hom_nay + timedelta(days=7)).isoformat(),
+            "ngay_bat_dau": bat_dau.isoformat(),
+            "ngay_ket_thuc": ket_thuc.isoformat(),
             "trang_thai": cot_dau_tien,
             "muc_uu_tien": muc_uu_tien,
             "nhan": None,
