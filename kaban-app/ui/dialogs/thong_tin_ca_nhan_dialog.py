@@ -102,6 +102,8 @@ class DuyetSuaThongTinDialog(tk.Toplevel):
         theme.tao_nut_phu(hang, text="Đóng", command=self.destroy, width=85, height=34).pack(side="right")
 
         self._nap()
+        if not self.winfo_exists():  # _nap đã đóng hộp thoại vì không đủ quyền
+            return
         can_giua(self, 820, 420)
         self.wait_visibility()
         self.grab_set()

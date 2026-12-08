@@ -79,9 +79,9 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         """Tạo menu bar chuẩn phía trên cửa sổ thông qua AppMenuBar component."""
         self.menubar = AppMenuBar(self, {
             "thong_tin_ca_nhan": lambda: ThongTinCaNhanDialog(self, self.ql, khi_xong=self.ve_lai),
-            "duyet_sua_thong_tin": lambda: DuyetSuaThongTinDialog(self, self.ql, khi_xong=self.ve_lai),
+            "duyet_sua_thong_tin": self._mo_yeu_cau_sua_thong_tin,
             "xuat_nhat_ky": lambda: xuat_nhat_ky_popup(self, self.ql),
-            "doi_mat_khau": self.doi_mat_khau, "dang_xuat": self.dang_xuat, "thoat": self.destroy,
+            "doi_mat_khau": self.doi_mat_khau, "dang_xuat": self.dang_xuat, "thoat": self._khi_dong_cua_so,
             "tao_du_an": self.tao_du_an, "quan_ly_thanh_vien": self.quan_ly_thanh_vien,
             "sua_thoi_gian_du_an": self.sua_thoi_gian_du_an,
             "xuat_bao_cao": self.xuat_bao_cao,
@@ -414,12 +414,15 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
         self.ve_lai()
 
     def _chen_cv_vi_tri(self, cv, cot, vi_tri, cung_cot=False):
-        luu = (lambda: self.ql.luu_thu_tu_cong_viec(self.du_an)) if hasattr(self.ql, "lan_client") else self.ql.du_an_service.luu_du_lieu
+        # Kiểm quyền và dự án lưu trữ TRƯỚC khi đổi thứ tự (chế độ cục bộ không qua facade khi lưu)
+        self.ql.kiem_tra_quyen_du_an(self.du_an, bat_loi=True)
+        self.du_an.KiemTraChoPhepSua()
+        luu =(lambda: self.ql.luu_thu_tu_cong_viec(self.du_an)) if hasattr(self.ql, "lan_client") else self.ql.du_an_service.luu_du_lieu
         chen_cong_viec(self.du_an, cv, cot, vi_tri, luu, cung_cot)
 
     def _sap_xep_trong_cot(self, cv, cot, vi_tri):
         try: self._chen_cv_vi_tri(cv, cot, vi_tri, cung_cot=True)
-        except LoiLuuTruError as loi:
+        except (LoiLuuTruError, KhongCoQuyenError) as loi:
             messagebox.showerror("Lỗi lưu thứ tự", loi.thong_diep, parent=self)
         self.ve_lai()
 
@@ -463,6 +466,14 @@ class MainWindow(HanhDongMainWindowMixin, tk.Toplevel):
             self.tree_ds.selection_set(row_id)
             self._khi_chon_dong_ds()
             if self.cv_dang_chon: self.hien_menu(self.cv_dang_chon, event)
+
+    def _mo_yeu_cau_sua_thong_tin(self):
+        """Ai cũng được gửi yêu cầu sửa thông tin của mình; chỉ Admin mới thấy màn hình duyệt."""
+        nd = self.ql.nguoi_dung_hien_tai
+        if nd and nd.vai_tro == "quan_tri":
+            DuyetSuaThongTinDialog(self, self.ql, khi_xong=self.ve_lai)
+        else:
+            ThongTinCaNhanDialog(self, self.ql, khi_xong=self.ve_lai)
 
     def dang_xuat(self):
         self.ql.dang_xuat()

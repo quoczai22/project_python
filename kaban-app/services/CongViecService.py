@@ -40,6 +40,8 @@ class CongViecService:
 
     def tao_cong_viec(self, du_an: DuAn, du_lieu: dict, la_cong_viec_khan: bool = False):
         """Tạo mới công việc kèm kiểm tra quyền, validation và Rollback nếu lưu lỗi."""
+        if du_an is None:
+            raise DuLieuKhongHopLeError("Chưa chọn dự án để tạo công việc")
         self.xac_thuc_service.kiem_tra_quyen_du_an(du_an, bat_loi=True)
         du_an.KiemTraChoPhepSua()
 
