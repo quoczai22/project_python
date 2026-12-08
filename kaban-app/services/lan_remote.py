@@ -144,7 +144,7 @@ class QuanLyKanbanLan(QuanLyKanban):
 
     @staticmethod
     def _bao_loi(loi):
-        if loi.ma_http == 401:
+        if loi.ma_http in (401, 429):  # 429: đăng nhập sai quá nhiều lần, bị khóa tạm
             raise XacThucThatBaiError(str(loi)) from loi
         if loi.ma_http == 403:
             raise KhongCoQuyenError(str(loi)) from loi

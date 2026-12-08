@@ -30,6 +30,20 @@ MAT_KHAU_TOI_THIEU = 6
 MAU_TEN_DANG_NHAP = r"[A-Za-z0-9_]{3,20}"
 MAU_EMAIL = r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}"
 
+# ---- Giới hạn độ dài đầu vào ----
+# Chỉ kiểm tra khi người dùng tạo/sửa dữ liệu (tầng service); không áp lên dữ liệu cũ khi nạp file.
+TIEU_DE_VIEC_TOI_DA = 200
+MO_TA_VIEC_TOI_DA = 5000
+BINH_LUAN_TOI_DA = 2000
+TEN_DU_AN_TOI_DA = 100
+HO_TEN_TOI_DA = 100
+
+# ---- Chống dò mật khẩu trên server LAN ----
+LAN_SO_LAN_SAI_TOI_DA = 5           # sai quá số lần này với cùng (IP, tài khoản) thì bị khóa tạm
+LAN_SO_LAN_SAI_MOI_IP_TOI_DA = 20   # tổng số lần sai của một IP (mọi tài khoản) trong cửa sổ
+LAN_CUA_SO_SAI_GIAY = 300           # chỉ đếm các lần sai trong khoảng thời gian này
+LAN_THOI_GIAN_KHOA_GIAY = 300       # thời gian khóa tạm sau khi vượt ngưỡng
+
 # ---- Mã định danh và ngày tháng (dùng với re.fullmatch) ----
 MAU_MA_CONG_VIEC = r"CV-(\d+)"      # nhóm 1 = số thứ tự, ví dụ CV-012 -> "012"
 MAU_MA_DU_AN = r"DA-(\d+)"          # ví dụ DA-003 -> "003"

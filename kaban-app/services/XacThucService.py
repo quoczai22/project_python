@@ -4,7 +4,8 @@ from exceptions import (
     KhongTimThayError, XacThucThatBaiError, KhongCoQuyenError,
     DuLieuKhongHopLeError, XungDotDuLieuError, LoiLuuTruError
 )
-from config import MAT_KHAU_TOI_THIEU, MAU_TEN_DANG_NHAP, MAU_EMAIL
+from config import MAT_KHAU_TOI_THIEU, MAU_TEN_DANG_NHAP, MAU_EMAIL, HO_TEN_TOI_DA
+from services.kiem_tra_dau_vao import kiem_tra_do_dai
 from logger import logger
 
 _REGEX_TEN_DANG_NHAP = re.compile(MAU_TEN_DANG_NHAP)
@@ -62,6 +63,7 @@ class XacThucService:
         ho_ten = (ho_ten or "").strip()
         email = (email or "").strip()
         mat_khau = mat_khau or ""
+        kiem_tra_do_dai(ho_ten, HO_TEN_TOI_DA, "Họ tên", "ho_ten")
 
         if not _REGEX_TEN_DANG_NHAP.fullmatch(ten_dang_nhap):
             raise DuLieuKhongHopLeError(
@@ -157,6 +159,7 @@ class XacThucService:
     def _kiem_tra_ho_ten_email(ho_ten, email, danh_sach, bo_qua_ten):
         ho_ten_s = str(ho_ten or "").strip()
         email_s = str(email or "").strip()
+        kiem_tra_do_dai(ho_ten_s, HO_TEN_TOI_DA, "Họ tên", "ho_ten")
         if not ho_ten_s:
             raise DuLieuKhongHopLeError(
                 "Họ tên không được để trống", truong_loi="ho_ten", gia_tri=ho_ten_s)
